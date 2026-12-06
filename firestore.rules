@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Edit this list: the Google accounts allowed to approve visitors (keep in step with firebase-config.js).
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['staff1@yourcompany.com', 'staff2@yourcompany.com'];
+    }
+    function isSelf(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // A visitor (anonymous sign-in) writes only their own document; staff read and update all.
+    match /visits/{uid} {
+      allow read: if isStaff() || isSelf(uid);
+      allow create, update: if isSelf(uid) || isStaff();
+      allow delete: if false;
+
+      match /photos/{pid} {
+        allow read: if isStaff() || isSelf(uid);
+        allow create, update: if (isSelf(uid) || isStaff())
+          && request.resource.data.jpeg is string
+          && request.resource.data.jpeg.size() < 900000;
+        allow delete: if false;
+      }
+    }
+
+    // Approvals: only staff can write, so a visitor can never approve themselves.
+    match /approvals/{pid} {
+      allow read, write: if isStaff();
+    }
+  }
+}

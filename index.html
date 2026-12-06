@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Site Induction Desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<style>
+/* Layout: one narrow column for the visitor flow (welcome, language, details, induction, selfie, approval, certificate); a wide English staff view with approvals, door QR and a visit log. Hi-vis hazard stripe is the single bold element. */
+:root {
+  --bg: #F3F4F1;
+  --surface: #FFFFFF;
+  --fg: #14181F;
+  --muted: #5B636E;
+  --line: #D9DCD6;
+  --primary: #14181F;
+  --on-primary: #FFFFFF;
+  --hazard: #F5C400;
+  --stripe-dark: #14181F;
+  --ok: #17744A;
+  --ok-bg: #E3F2EA;
+  --bad: #B42318;
+  --bad-bg: #FBE9E7;
+  --focus: #1D5FD1;
+  --display: "Barlow Condensed", "Noto Sans Devanagari", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Barlow", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1115; --surface: #171B21; --fg: #ECEEF0; --muted: #9AA3AE; --line: #2B323B;
+    --primary: #F5C400; --on-primary: #14181F;
+    --ok: #4CC38A; --ok-bg: #12261D; --bad: #FF8A7A; --bad-bg: #2B1512; --focus: #7FB0FF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1115; --surface: #171B21; --fg: #ECEEF0; --muted: #9AA3AE; --line: #2B323B;
+  --primary: #F5C400; --on-primary: #14181F;
+  --ok: #4CC38A; --ok-bg: #12261D; --bad: #FF8A7A; --bad-bg: #2B1512; --focus: #7FB0FF;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+/* Devanagari must not be letter-spaced: it breaks the joined letters */
+html[lang="hi"] *, html[lang="mr"] * { letter-spacing: 0 !important; }
+/* Hindi and Marathi screens show the English in small type under each line */
+.bn { display: block; }
+.be { display: block; font-family: var(--body); font-size: .74em; font-weight: 400; line-height: 1.3; opacity: .74; margin-top: 2px; text-transform: none; }
+.btn .bn, .btn .be { text-align: center; }
+.steps li .be { font-size: .92em; }
+.wrap { max-width: 560px; margin: 0 auto; }
+.wrap.wide { max-width: 1000px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: 2.1rem; text-transform: uppercase; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.2rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.label-caps { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; min-width: 0; }
+header.top .brand { font-family: var(--display); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .08em; }
+header.top a { color: var(--muted); font-size: .9rem; }
+.stripe { height: 12px; background: repeating-linear-gradient(-45deg, var(--hazard) 0 12px, var(--stripe-dark) 12px 24px); }
+
+.steps { display: flex; gap: 6px; margin: 0 0 20px; padding: 0; list-style: none; }
+.steps li { flex: 1; min-width: 0; border-top: 4px solid var(--line); padding-top: 6px; font-size: .68rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.steps li.done { border-color: var(--fg); color: var(--fg); }
+.steps li.now { border-color: var(--hazard); color: var(--fg); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 600; font-size: .95rem; }
+input[type=text], input[type=tel], input[type=search], input[type=url], select {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 4px;
+  padding: 12px; min-height: 48px; width: 100%;
+}
+input:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, .filebtn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.err { color: var(--bad); font-size: .9rem; }
+.field.bad input { border-color: var(--bad); }
+.hint { font-size: .85rem; color: var(--muted); }
+
+button { font: inherit; cursor: pointer; }
+.btn { background: var(--primary); color: var(--on-primary); border: 0; border-radius: 4px; padding: 14px 18px; min-height: 52px; font-weight: 600; font-size: 1rem; width: 100%; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--fg); border: 1.5px solid var(--line); }
+.btn.small { min-height: 40px; padding: 8px 12px; width: auto; font-size: .9rem; }
+.btn.danger { background: transparent; color: var(--bad); border: 1.5px solid var(--bad); }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.filebtn { display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; position: relative; }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row > * { min-width: 0; }
+
+/* welcome + language */
+.greet { display: flex; flex-direction: column; gap: 4px; }
+.greet .g1 { font-family: var(--display); font-weight: 700; font-size: 3.2rem; line-height: 1; text-transform: uppercase; }
+.greet .g2 { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1.15; color: var(--muted); }
+.lead3 { display: flex; flex-direction: column; gap: 6px; }
+.langbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: var(--bg); color: var(--fg); border: 1.5px solid var(--line); border-radius: 4px; padding: 16px 18px; min-height: 72px; width: 100%; }
+.langbtn:hover { border-color: var(--fg); }
+.langbtn .nm { font-family: var(--display); font-weight: 700; font-size: 1.8rem; line-height: 1.1; }
+.langbtn .sub { font-size: .85rem; color: var(--muted); }
+
+.slide-lead { font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
+.points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.points li { padding: 12px 14px; background: var(--bg); border-left: 5px solid var(--hazard); border-radius: 2px; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--hazard); }
+.q { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.q legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1.5px solid var(--line); border-radius: 4px; background: var(--bg); cursor: pointer; }
+.opt input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.q.wrong .opt { border-color: var(--bad); }
+.note { padding: 12px 14px; border-radius: 4px; font-size: .92rem; }
+.note.ok { background: var(--ok-bg); color: var(--ok); }
+.note.bad { background: var(--bad-bg); color: var(--bad); }
+.wait { display: flex; align-items: center; gap: 12px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--hazard); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .dot { animation: pulse 1.4s ease-in-out infinite; } .bar > i { transition: width .25s; } }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+
+.selfie { width: 100%; max-width: 260px; aspect-ratio: 4 / 5; margin: 0 auto; border: 2px dashed var(--line); border-radius: 6px; background: var(--bg); display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: .9rem; padding: 12px; overflow: hidden; }
+.selfie img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* certificate / pass */
+.pass { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.pass-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.pass-head { display: flex; gap: 16px; align-items: flex-start; }
+.pass-head > div { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.photo { width: 96px; height: 120px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); flex: none; display: block; }
+.pass .badge { display: inline-block; align-self: flex-start; background: var(--ok-bg); color: var(--ok); font-weight: 700; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 3px; }
+.pass .badge.warn { background: var(--bad-bg); color: var(--bad); }
+.pass .who { font-family: var(--display); font-size: 2.1rem; font-weight: 700; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin: 0; }
+.kv div { min-width: 0; }
+.kv dt { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.kv dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.pass-foot { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: 16px; }
+.pid { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; letter-spacing: .06em; overflow-wrap: anywhere; }
+.qrbox { background: #fff; padding: 8px; border-radius: 4px; line-height: 0; flex: none; }
+.qrbox img, .qrbox canvas { max-width: 100%; height: auto; }
+
+/* staff */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.stat b { display: block; font-family: var(--display); font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.panel.attn { border-color: var(--hazard); border-width: 2px; }
+.req { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px; background: var(--bg); border-radius: 4px; }
+.req .who { min-width: 0; flex: 1 1 220px; }
+.req .who b { display: block; overflow-wrap: anywhere; }
+.doorqr { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.doorqr .info { flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.detail-grid { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+.detail-grid .kv { flex: 1 1 260px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; min-width: 780px; }
+th { text-align: left; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+td.num { font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.pill.on { background: var(--ok-bg); color: var(--ok); }
+.pill.off { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.pill.wait { background: var(--hazard); color: #14181F; }
+.pill.no { background: var(--bad-bg); color: var(--bad); }
+.empty { padding: 24px; text-align: center; color: var(--muted); }
+footer { margin-top: 24px; font-size: .85rem; color: var(--muted); }
+footer a { color: inherit; }
+@media (max-width: 420px) { .kv { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } .pass .who { font-size: 1.7rem; } .photo { width: 80px; height: 100px; } .greet .g1 { font-size: 2.7rem; } }
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firebase-shim.js"></script>
+<script>
+/* ---------- Site content: edit these to match the real site ---------- */
+var CONFIG = {
+  siteName: "Site Induction",
+  countryCode: "91", // added to 10-digit phone numbers when opening WhatsApp
+  minSeconds: 6, // each slide stays locked this long (counted only while the page is visible)
+  /* One safety video per language. Leave a language empty ("") to use that language's slides instead.
+     Videos are files published beside this page. For the real videos, use "induction-en.mp4", "induction-hi.mp4" and "induction-mr.mp4".
+     SAMPLE: all three languages currently play the same sample video, so the video step can be tested in each language. */
+  videos: { en: "induction-sample.mp4", hi: "induction-sample.mp4", mr: "induction-sample.mp4" },
+  languages: [
+    { code: "en", name: "English", sub: "English" },
+    { code: "hi", name: "हिन्दी", sub: "Hindi" },
+    { code: "mr", name: "मराठी", sub: "Marathi" }
+  ],
+  content: {
+    en: {
+      slides: [
+        { title: "Protective equipment", lead: "Put on your protective equipment before you pass the gate.",
+          points: ["Helmet and safety shoes", "Hi-vis vest", "Ask your host for anything you are missing"] },
+        { title: "Moving around the site", lead: "Vehicles and cranes always have right of way.",
+          points: ["Use marked walkways only", "Do not use your phone while walking on site", "Stop and wait when a horn or reversing alarm sounds"] },
+        { title: "Stay with your host", lead: "You may only go where your host takes you.",
+          points: ["Do not enter areas marked restricted", "Do not touch equipment, switches or tools", "Stay with your host for the whole visit"] },
+        { title: "Emergency", lead: "If the alarm sounds, stop what you are doing and leave.",
+          points: ["Walk to the nearest green exit sign", "Gather at the assembly point and tell your host you are there", "Do not go back inside until security says it is safe"] },
+        { title: "Report it", lead: "Tell someone straight away.",
+          points: ["Any injury, however small", "Any spill, leak, smoke or damaged equipment", "Any near miss"] },
+        { title: "Site rules", lead: "These apply to everyone on site.",
+          points: ["No smoking outside designated areas", "No alcohol or drugs", "No photos without your host's permission"] }
+      ],
+      quiz: [
+        { q: "What must you wear from the gate onward?", options: ["Helmet, safety shoes and a hi-vis vest", "Only a helmet", "Whatever you came in"], answer: 0 },
+        { q: "The alarm sounds. What do you do?", options: ["Finish your task first", "Walk to the nearest exit and go to the assembly point", "Wait where you are for your host"], answer: 1 },
+        { q: "Where can you go on site?", options: ["Anywhere that is open", "Only where your host takes you", "Wherever the walkway leads"], answer: 1 }
+      ]
+    },
+    hi: {
+      slides: [
+        { title: "सुरक्षा उपकरण", lead: "गेट पार करने से पहले अपने सुरक्षा उपकरण पहन लें।",
+          points: ["हेलमेट और सेफ़्टी जूते", "हाई-विज़ वेस्ट (चमकीली जैकेट)", "कुछ कम हो तो जिनसे आप मिल रहे हैं उनसे माँगें"] },
+        { title: "साइट पर चलना-फिरना", lead: "वाहनों और क्रेनों को हमेशा पहले रास्ता मिलता है।",
+          points: ["केवल चिह्नित रास्तों पर चलें", "साइट पर चलते समय फ़ोन का उपयोग न करें", "हॉर्न या रिवर्स अलार्म बजे तो रुकें और प्रतीक्षा करें"] },
+        { title: "अपने मेज़बान के साथ रहें", lead: "आप केवल वहीं जा सकते हैं जहाँ आपके मेज़बान ले जाएँ।",
+          points: ["प्रतिबंधित चिह्नित क्षेत्रों में प्रवेश न करें", "उपकरण, स्विच या औज़ारों को न छुएँ", "पूरी विज़िट में अपने मेज़बान के साथ रहें"] },
+        { title: "आपातकाल", lead: "अलार्म बजे तो जो कर रहे हों उसे रोकें और बाहर निकलें।",
+          points: ["सबसे नज़दीकी हरे निकास चिह्न की ओर चलें", "असेंबली पॉइंट पर इकट्ठा हों और अपने मेज़बान को बताएँ कि आप वहाँ हैं", "सुरक्षा कर्मचारी के कहने तक वापस अंदर न जाएँ"] },
+        { title: "रिपोर्ट करें", lead: "तुरंत किसी को बताएँ।",
+          points: ["कोई भी चोट, चाहे छोटी हो", "कोई रिसाव, धुआँ या क्षतिग्रस्त उपकरण", "कोई भी बाल-बाल बचने की घटना (नियर मिस)"] },
+        { title: "साइट के नियम", lead: "ये नियम सभी पर लागू होते हैं।",
+          points: ["निर्धारित स्थानों के बाहर धूम्रपान नहीं", "शराब या नशीले पदार्थ नहीं", "अपने मेज़बान की अनुमति के बिना फ़ोटो नहीं"] }
+      ],
+      quiz: [
+        { q: "गेट पार करने के बाद आपको क्या पहनना ज़रूरी है?", options: ["हेलमेट, सेफ़्टी जूते और हाई-विज़ वेस्ट", "केवल हेलमेट", "जो पहनकर आए हैं वही"], answer: 0 },
+        { q: "अलार्म बजता है। आप क्या करेंगे?", options: ["पहले अपना काम पूरा करेंगे", "सबसे नज़दीकी निकास की ओर चलकर असेंबली पॉइंट पर जाएँगे", "जहाँ हैं वहीं मेज़बान का इंतज़ार करेंगे"], answer: 1 },
+        { q: "साइट पर आप कहाँ जा सकते हैं?", options: ["जहाँ भी खुला हो", "केवल वहाँ जहाँ आपके मेज़बान ले जाएँ", "जहाँ तक रास्ता जाए"], answer: 1 }
+      ]
+    },
+    mr: {
+      slides: [
+        { title: "सुरक्षा साधने", lead: "गेट ओलांडण्यापूर्वी तुमची सुरक्षा साधने घाला.",
+          points: ["हेल्मेट आणि सेफ्टी शूज", "हाय-व्हिज जॅकेट", "काही कमी असल्यास तुम्हाला भेटणाऱ्या व्यक्तीकडे मागा"] },
+        { title: "साइटवर फिरताना", lead: "वाहने आणि क्रेन यांना नेहमी प्राधान्य असते.",
+          points: ["फक्त चिन्हांकित मार्गावरून चाला", "साइटवर चालताना फोन वापरू नका", "हॉर्न किंवा रिव्हर्स अलार्म वाजल्यास थांबा आणि वाट पाहा"] },
+        { title: "भेटणाऱ्या व्यक्तीसोबत राहा", lead: "तुम्हाला भेटणारी व्यक्ती नेईल तिथेच तुम्ही जाऊ शकता.",
+          points: ["प्रतिबंधित चिन्हांकित भागात प्रवेश करू नका", "उपकरणे, स्विच किंवा अवजारांना हात लावू नका", "संपूर्ण भेटीत त्या व्यक्तीसोबत राहा"] },
+        { title: "आणीबाणी", lead: "अलार्म वाजला तर जे करत आहात ते थांबवा आणि बाहेर पडा.",
+          points: ["सर्वात जवळच्या हिरव्या निर्गमन चिन्हाकडे चाला", "असेंब्ली पॉइंटवर जमा व्हा आणि तुम्ही तिथे असल्याचे भेटणाऱ्या व्यक्तीला सांगा", "सुरक्षा कर्मचारी सांगेपर्यंत परत आत जाऊ नका"] },
+        { title: "कळवा", lead: "लगेच कोणाला तरी सांगा.",
+          points: ["कोणतीही दुखापत, लहान असली तरी", "गळती, धूर किंवा खराब झालेली उपकरणे", "कोणतीही थोडक्यात टळलेली घटना (नियर मिस)"] },
+        { title: "साइटचे नियम", lead: "हे नियम सर्वांना लागू आहेत.",
+          points: ["ठरवलेल्या जागांच्या बाहेर धूम्रपान नाही", "दारू किंवा अमली पदार्थ नाहीत", "भेटणाऱ्या व्यक्तीच्या परवानगीशिवाय फोटो नाहीत"] }
+      ],
+      quiz: [
+        { q: "गेट ओलांडल्यानंतर तुम्ही काय घालणे आवश्यक आहे?", options: ["हेल्मेट, सेफ्टी शूज आणि हाय-व्हिज जॅकेट", "फक्त हेल्मेट", "जे घालून आलात तेच"], answer: 0 },
+        { q: "अलार्म वाजतो. तुम्ही काय कराल?", options: ["आधी आपले काम पूर्ण कराल", "सर्वात जवळच्या निर्गमनाकडे चालत जाऊन असेंब्ली पॉइंटवर जाल", "आहात तिथेच भेटणाऱ्या व्यक्तीची वाट पाहाल"], answer: 1 },
+        { q: "साइटवर तुम्ही कुठे जाऊ शकता?", options: ["जिथे खुले असेल तिथे", "फक्त तुम्हाला भेटणारी व्यक्ती नेईल तिथे", "मार्ग जिथपर्यंत जातो तिथपर्यंत"], answer: 1 }
+      ]
+    }
+  }
+};
+
+/* ---------- interface text for the visitor pages ---------- */
+var LOCALE = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" };
+var T = {
+  en: {
+    stDetails: "Details", stInduction: "Induction", stSelfie: "Selfie", stApproval: "Approval", stPass: "Pass",
+    back: "Back",
+    signTitle: "Sign in to site",
+    signLead: "Enter your details, watch a short safety induction and take a selfie for your certificate. Your host then approves the visit and you get your pass.",
+    fCompany: "Company name", fName: "Your name", fHost: "Person you are meeting", fPhone: "Phone number",
+    requestEntry: "Request entry", sending: "Sending your request...",
+    privacy: "Your name, phone number and photo are kept in the site log for safety and security.",
+    errCompany: "Enter your company name.", errName: "Enter your name.", errHost: "Enter who you are meeting.", errPhone: "Enter a phone number with 10 to 13 digits.",
+    engHint: "Type your details in English letters.", errLatin: "Please type this in English letters.",
+    localNote: "This device is not connected to the site log, so your host cannot approve online. Security will confirm your visit at the gate.",
+    slideOf: "Slide {n} of {total}", readSlide: "Read this slide ({s}s)", next: "Next", takeCheckLong: "I have read all of this. Take the check",
+    videoLabel: "Safety induction video", videoTitle: "Watch the whole video",
+    videoRules: "You cannot skip ahead or change the speed. The video pauses if you leave this page. Your pass is only issued after you finish it.",
+    playVideo: "Play the induction video", pause: "Pause", resume: "Resume", watchAgain: "Watch again",
+    watchToContinue: "Watch the whole video to continue", takeCheck: "Take the check",
+    videoErr: "The video could not be loaded. Tell security at the gate.", videoProgress: "Video progress",
+    quizLabel: "Understanding check", quizTitle: "Answer all three questions", checkAnswers: "Check my answers", watchInductionAgain: "Watch the induction again",
+    quizMissing: "Answer every question.", quizWrong: "Some answers are not right. Check the highlighted questions and try again, or watch the induction again.",
+    lastStep: "Last step", selfieTitle: "Take a selfie for your certificate",
+    selfieLead: "Face the camera in good light, with your face clearly visible. No sunglasses or mask.",
+    photoPlaceholder: "Your photo appears here", selfieAlt: "Your selfie preview", takeSelfie: "Take selfie", retakeSelfie: "Retake selfie", choosePhoto: "Choose a photo instead",
+    finish: "Submit request", saving: "Saving...",
+    fEmail: "Email (optional)", errEmail: "Enter a valid email address.", stDone: "Submitted", kvEmail: "Email",
+    doneTitle: "Request submitted",
+    doneLead: "Your induction and photo are complete and your request has been sent to {host}. After approval, your pass will be sent to your phone number {phone}.",
+    doneLeadEmail: "Your induction and photo are complete and your request has been sent to {host}. After approval, your pass will be sent to your phone number {phone} and your email {email}.",
+    doneKeep: "Keep your request number. Security can look up your visit with it.", doneNothing: "You do not need to keep this page open.",
+    doneLocal: "Your request could not be sent to the site log from this device. Please tell security at the gate.",
+    passMsg: "Hello {name}, your visit to {site} has been approved by {host}. Your pass number is {id}. It is valid today until 11:59 pm. Show this number to security at the gate.",
+    photoReadErr: "That photo could not be read. Try taking it again.", sendErr: "Could not send your request to the site log ({code}). Try again.",
+    waitTitle: "Waiting for approval",
+    waitText: "Your induction and photo are done. Your request to meet {host} has been sent for approval. Keep this page open. Your pass appears here as soon as the visit is approved.",
+    kvName: "Name", kvCompany: "Company", kvMeeting: "Meeting", kvRequest: "Request number",
+    approvalNetErr: "Could not check for approval ({code}). Ask security.", noDbNote: "This device cannot reach the site log right now. Tell security your request number.",
+    takingLong: "Taking long? Tell security at the gate your request number.", cancel: "Cancel and start over",
+    declTitle: "Visit not approved", declText: "This visit was not approved. Speak to security, or contact {host}.", startOver: "Start over",
+    passHead: "Safety induction certificate and entry pass", approved: "Approved", notVerified: "Not verified",
+    certText: "{name} completed the site safety induction on {date} at {time} and passed the check ({score}).",
+    kvSignedIn: "Signed in", kvValid: "Valid until", validValue: "11:59 pm today", kvPhone: "Phone", passNumber: "Pass number",
+    localPassNote: "This visit was not sent to the site log, so your host has not approved it. Show this pass to security, who will confirm with {host}.",
+    okPassNote: "Approved and recorded in the site log. Show this pass to security at the gate.",
+    screenshotHint: "Take a screenshot of this pass so you still have it if you lose signal.", copyPass: "Copy pass number", copied: "Copied", newVisitor: "New visitor",
+    qrAlt: "Pass QR code for {id}", photoOf: "Photo of {name}"
+  },
+  hi: {
+    stDetails: "विवरण", stInduction: "इंडक्शन", stSelfie: "सेल्फ़ी", stApproval: "मंज़ूरी", stPass: "पास",
+    back: "वापस",
+    signTitle: "साइट पर साइन इन करें",
+    signLead: "अपना विवरण दर्ज करें, एक छोटा सुरक्षा इंडक्शन देखें और अपने प्रमाणपत्र के लिए सेल्फ़ी लें। इसके बाद आपके मेज़बान विज़िट को मंज़ूरी देते हैं और आपको पास मिलता है।",
+    fCompany: "कंपनी का नाम", fName: "आपका नाम", fHost: "जिनसे आप मिल रहे हैं", fPhone: "फ़ोन नंबर",
+    requestEntry: "प्रवेश का अनुरोध करें", sending: "आपका अनुरोध भेजा जा रहा है...",
+    privacy: "आपका नाम, फ़ोन नंबर और फ़ोटो सुरक्षा के लिए साइट लॉग में रखे जाते हैं।",
+    errCompany: "अपनी कंपनी का नाम दर्ज करें।", errName: "अपना नाम दर्ज करें।", errHost: "बताएँ कि आप किससे मिल रहे हैं।", errPhone: "10 से 13 अंकों का फ़ोन नंबर दर्ज करें।",
+    engHint: "अपना विवरण अंग्रेज़ी अक्षरों में लिखें।", errLatin: "कृपया इसे अंग्रेज़ी अक्षरों में लिखें।",
+    localNote: "यह डिवाइस साइट लॉग से जुड़ा नहीं है, इसलिए आपके मेज़बान ऑनलाइन मंज़ूरी नहीं दे सकते। सुरक्षा कर्मचारी गेट पर आपकी विज़िट की पुष्टि करेंगे।",
+    slideOf: "स्लाइड {n} / {total}", readSlide: "यह स्लाइड पढ़ें ({s} सेकंड)", next: "आगे", takeCheckLong: "मैंने सब पढ़ लिया है। जाँच दें",
+    videoLabel: "सुरक्षा इंडक्शन वीडियो", videoTitle: "पूरा वीडियो देखें",
+    videoRules: "आप आगे नहीं बढ़ा सकते और गति नहीं बदल सकते। इस पेज से बाहर जाने पर वीडियो रुक जाता है। पूरा देखने के बाद ही आपका पास जारी होता है।",
+    playVideo: "इंडक्शन वीडियो चलाएँ", pause: "रोकें", resume: "फिर से चलाएँ", watchAgain: "दोबारा देखें",
+    watchToContinue: "आगे बढ़ने के लिए पूरा वीडियो देखें", takeCheck: "जाँच दें",
+    videoErr: "वीडियो लोड नहीं हो सका। गेट पर सुरक्षा कर्मचारी को बताएँ।", videoProgress: "वीडियो की प्रगति",
+    quizLabel: "समझ की जाँच", quizTitle: "तीनों प्रश्नों के उत्तर दें", checkAnswers: "मेरे उत्तर जाँचें", watchInductionAgain: "इंडक्शन फिर से देखें",
+    quizMissing: "सभी प्रश्नों के उत्तर दें।", quizWrong: "कुछ उत्तर सही नहीं हैं। चिह्नित प्रश्न देखकर फिर कोशिश करें, या इंडक्शन फिर से देखें।",
+    lastStep: "आख़िरी चरण", selfieTitle: "अपने प्रमाणपत्र के लिए सेल्फ़ी लें",
+    selfieLead: "अच्छी रोशनी में कैमरे की ओर देखें, चेहरा साफ़ दिखना चाहिए। चश्मा या मास्क न लगाएँ।",
+    photoPlaceholder: "आपकी फ़ोटो यहाँ दिखेगी", selfieAlt: "आपकी सेल्फ़ी का पूर्वावलोकन", takeSelfie: "सेल्फ़ी लें", retakeSelfie: "सेल्फ़ी दोबारा लें", choosePhoto: "इसके बजाय फ़ोटो चुनें",
+    finish: "अनुरोध जमा करें", saving: "सहेजा जा रहा है...",
+    fEmail: "ईमेल (वैकल्पिक)", errEmail: "मान्य ईमेल पता दर्ज करें।", stDone: "जमा", kvEmail: "ईमेल",
+    doneTitle: "अनुरोध जमा हो गया",
+    doneLead: "आपका इंडक्शन और फ़ोटो पूरे हो गए हैं और आपका अनुरोध {host} को भेज दिया गया है। मंज़ूरी के बाद आपका पास आपके फ़ोन नंबर {phone} पर भेजा जाएगा।",
+    doneLeadEmail: "आपका इंडक्शन और फ़ोटो पूरे हो गए हैं और आपका अनुरोध {host} को भेज दिया गया है। मंज़ूरी के बाद आपका पास आपके फ़ोन नंबर {phone} और ईमेल {email} पर भेजा जाएगा।",
+    doneKeep: "अपना अनुरोध क्रमांक संभालकर रखें। सुरक्षा कर्मचारी इससे आपकी विज़िट देख सकते हैं।", doneNothing: "आपको यह पेज खुला रखने की ज़रूरत नहीं है।",
+    doneLocal: "आपका अनुरोध इस डिवाइस से साइट लॉग में नहीं भेजा जा सका। कृपया गेट पर सुरक्षा कर्मचारी को बताएँ।",
+    passMsg: "नमस्ते {name}, {site} में आपकी विज़िट {host} ने मंज़ूर कर दी है। आपका पास क्रमांक {id} है। यह आज रात 11:59 बजे तक मान्य है। गेट पर यह क्रमांक सुरक्षा कर्मचारी को दिखाएँ।",
+    photoReadErr: "वह फ़ोटो पढ़ी नहीं जा सकी। दोबारा लेने का प्रयास करें।", sendErr: "आपका अनुरोध साइट लॉग में नहीं भेजा जा सका ({code})। फिर कोशिश करें।",
+    waitTitle: "मंज़ूरी की प्रतीक्षा",
+    waitText: "आपका इंडक्शन और फ़ोटो पूरे हो गए हैं। {host} से मिलने का आपका अनुरोध मंज़ूरी के लिए भेज दिया गया है। इस पेज को खुला रखें। विज़िट मंज़ूर होते ही आपका पास यहाँ दिखेगा।",
+    kvName: "नाम", kvCompany: "कंपनी", kvMeeting: "मुलाक़ात", kvRequest: "अनुरोध क्रमांक",
+    approvalNetErr: "मंज़ूरी की जाँच नहीं हो सकी ({code})। सुरक्षा कर्मचारी से पूछें।", noDbNote: "यह डिवाइस अभी साइट लॉग तक नहीं पहुँच पा रहा। सुरक्षा कर्मचारी को अपना अनुरोध क्रमांक बताएँ।",
+    takingLong: "देर हो रही है? गेट पर सुरक्षा कर्मचारी को अपना अनुरोध क्रमांक बताएँ।", cancel: "रद्द करें और फिर से शुरू करें",
+    declTitle: "विज़िट मंज़ूर नहीं हुई", declText: "यह विज़िट मंज़ूर नहीं की गई। सुरक्षा कर्मचारी से बात करें या {host} से संपर्क करें।", startOver: "फिर से शुरू करें",
+    passHead: "सुरक्षा इंडक्शन प्रमाणपत्र और प्रवेश पास", approved: "मंज़ूर", notVerified: "सत्यापित नहीं",
+    certText: "{name} ने {date} को {time} बजे साइट सुरक्षा इंडक्शन पूरा किया और जाँच पास की ({score})।",
+    kvSignedIn: "साइन इन", kvValid: "मान्य", validValue: "आज रात 11:59 बजे तक", kvPhone: "फ़ोन", passNumber: "पास क्रमांक",
+    localPassNote: "यह विज़िट साइट लॉग को नहीं भेजी गई, इसलिए आपके मेज़बान ने इसे मंज़ूर नहीं किया है। यह पास सुरक्षा कर्मचारी को दिखाएँ, वे {host} से पुष्टि करेंगे।",
+    okPassNote: "मंज़ूर और साइट लॉग में दर्ज। गेट पर यह पास सुरक्षा कर्मचारी को दिखाएँ।",
+    screenshotHint: "इस पास का स्क्रीनशॉट ले लें ताकि सिग्नल जाने पर भी यह आपके पास रहे।", copyPass: "पास क्रमांक कॉपी करें", copied: "कॉपी हो गया", newVisitor: "नया आगंतुक",
+    qrAlt: "{id} का पास QR कोड", photoOf: "{name} की फ़ोटो"
+  },
+  mr: {
+    stDetails: "तपशील", stInduction: "इंडक्शन", stSelfie: "सेल्फी", stApproval: "मंजुरी", stPass: "पास",
+    back: "मागे",
+    signTitle: "साइटवर साइन इन करा",
+    signLead: "तुमचा तपशील भरा, एक छोटे सुरक्षा इंडक्शन पाहा आणि तुमच्या प्रमाणपत्रासाठी सेल्फी घ्या. त्यानंतर तुम्हाला भेटणारी व्यक्ती भेटीला मंजुरी देते आणि तुम्हाला पास मिळतो.",
+    fCompany: "कंपनीचे नाव", fName: "तुमचे नाव", fHost: "ज्यांना तुम्ही भेटत आहात", fPhone: "फोन नंबर",
+    requestEntry: "प्रवेशाची विनंती करा", sending: "तुमची विनंती पाठवली जात आहे...",
+    privacy: "तुमचे नाव, फोन नंबर आणि फोटो सुरक्षेसाठी साइट लॉगमध्ये ठेवले जातात.",
+    errCompany: "तुमच्या कंपनीचे नाव भरा.", errName: "तुमचे नाव भरा.", errHost: "तुम्ही कोणाला भेटत आहात ते भरा.", errPhone: "10 ते 13 अंकांचा फोन नंबर भरा.",
+    engHint: "तुमचा तपशील इंग्रजी अक्षरांत लिहा.", errLatin: "कृपया हे इंग्रजी अक्षरांत लिहा.",
+    localNote: "हे डिव्हाइस साइट लॉगशी जोडलेले नाही, त्यामुळे तुम्हाला भेटणारी व्यक्ती ऑनलाइन मंजुरी देऊ शकत नाही. सुरक्षा कर्मचारी गेटवर तुमच्या भेटीची खात्री करतील.",
+    slideOf: "स्लाइड {n} / {total}", readSlide: "ही स्लाइड वाचा ({s} सेकंद)", next: "पुढे", takeCheckLong: "मी सर्व वाचले आहे. तपासणी द्या",
+    videoLabel: "सुरक्षा इंडक्शन व्हिडिओ", videoTitle: "संपूर्ण व्हिडिओ पाहा",
+    videoRules: "तुम्ही पुढे सरकवू शकत नाही आणि वेग बदलू शकत नाही. हे पेज सोडल्यास व्हिडिओ थांबतो. तो पूर्ण पाहिल्यानंतरच तुमचा पास दिला जातो.",
+    playVideo: "इंडक्शन व्हिडिओ सुरू करा", pause: "थांबवा", resume: "पुन्हा सुरू करा", watchAgain: "पुन्हा पाहा",
+    watchToContinue: "पुढे जाण्यासाठी संपूर्ण व्हिडिओ पाहा", takeCheck: "तपासणी द्या",
+    videoErr: "व्हिडिओ लोड होऊ शकला नाही. गेटवर सुरक्षा कर्मचाऱ्याला सांगा.", videoProgress: "व्हिडिओची प्रगती",
+    quizLabel: "समज तपासणी", quizTitle: "तिन्ही प्रश्नांची उत्तरे द्या", checkAnswers: "माझी उत्तरे तपासा", watchInductionAgain: "इंडक्शन पुन्हा पाहा",
+    quizMissing: "सर्व प्रश्नांची उत्तरे द्या.", quizWrong: "काही उत्तरे बरोबर नाहीत. चिन्हांकित प्रश्न पाहून पुन्हा प्रयत्न करा किंवा इंडक्शन पुन्हा पाहा.",
+    lastStep: "शेवटची पायरी", selfieTitle: "तुमच्या प्रमाणपत्रासाठी सेल्फी घ्या",
+    selfieLead: "चांगल्या प्रकाशात कॅमेऱ्याकडे पाहा, चेहरा स्पष्ट दिसला पाहिजे. गॉगल किंवा मास्क लावू नका.",
+    photoPlaceholder: "तुमचा फोटो इथे दिसेल", selfieAlt: "तुमच्या सेल्फीचे पूर्वावलोकन", takeSelfie: "सेल्फी घ्या", retakeSelfie: "सेल्फी पुन्हा घ्या", choosePhoto: "त्याऐवजी फोटो निवडा",
+    finish: "विनंती सादर करा", saving: "जतन होत आहे...",
+    fEmail: "ईमेल (ऐच्छिक)", errEmail: "वैध ईमेल पत्ता भरा.", stDone: "सादर", kvEmail: "ईमेल",
+    doneTitle: "विनंती सादर झाली",
+    doneLead: "तुमचे इंडक्शन आणि फोटो पूर्ण झाले आहेत आणि तुमची विनंती {host} यांना पाठवली आहे. मंजुरीनंतर तुमचा पास तुमच्या फोन नंबर {phone} वर पाठवला जाईल.",
+    doneLeadEmail: "तुमचे इंडक्शन आणि फोटो पूर्ण झाले आहेत आणि तुमची विनंती {host} यांना पाठवली आहे. मंजुरीनंतर तुमचा पास तुमच्या फोन नंबर {phone} आणि ईमेल {email} वर पाठवला जाईल.",
+    doneKeep: "तुमचा विनंती क्रमांक जपून ठेवा. सुरक्षा कर्मचारी त्याने तुमची भेट शोधू शकतात.", doneNothing: "हे पेज उघडे ठेवण्याची गरज नाही.",
+    doneLocal: "तुमची विनंती या डिव्हाइसवरून साइट लॉगला पाठवता आली नाही. कृपया गेटवर सुरक्षा कर्मचाऱ्याला सांगा.",
+    passMsg: "नमस्कार {name}, {site} येथील तुमची भेट {host} यांनी मंजूर केली आहे. तुमचा पास क्रमांक {id} आहे. तो आज रात्री 11:59 पर्यंत वैध आहे. गेटवर हा क्रमांक सुरक्षा कर्मचाऱ्याला दाखवा.",
+    photoReadErr: "तो फोटो वाचता आला नाही. पुन्हा घेऊन पाहा.", sendErr: "तुमची विनंती साइट लॉगला पाठवता आली नाही ({code}). पुन्हा प्रयत्न करा.",
+    waitTitle: "मंजुरीची प्रतीक्षा",
+    waitText: "तुमचे इंडक्शन आणि फोटो पूर्ण झाले आहेत. {host} यांना भेटण्याची तुमची विनंती मंजुरीसाठी पाठवली आहे. हे पेज उघडे ठेवा. भेट मंजूर होताच तुमचा पास इथे दिसेल.",
+    kvName: "नाव", kvCompany: "कंपनी", kvMeeting: "भेट", kvRequest: "विनंती क्रमांक",
+    approvalNetErr: "मंजुरी तपासता आली नाही ({code}). सुरक्षा कर्मचाऱ्याला विचारा.", noDbNote: "हे डिव्हाइस सध्या साइट लॉगपर्यंत पोहोचू शकत नाही. सुरक्षा कर्मचाऱ्याला तुमचा विनंती क्रमांक सांगा.",
+    takingLong: "उशीर होत आहे? गेटवर सुरक्षा कर्मचाऱ्याला तुमचा विनंती क्रमांक सांगा.", cancel: "रद्द करा आणि पुन्हा सुरू करा",
+    declTitle: "भेट मंजूर झाली नाही", declText: "ही भेट मंजूर झाली नाही. सुरक्षा कर्मचाऱ्याशी बोला किंवा {host} यांच्याशी संपर्क साधा.", startOver: "पुन्हा सुरू करा",
+    passHead: "सुरक्षा इंडक्शन प्रमाणपत्र आणि प्रवेश पास", approved: "मंजूर", notVerified: "पडताळलेले नाही",
+    certText: "{name} यांनी {date} रोजी {time} वाजता साइट सुरक्षा इंडक्शन पूर्ण केले आणि तपासणी उत्तीर्ण केली ({score}).",
+    kvSignedIn: "साइन इन", kvValid: "वैध", validValue: "आज रात्री 11:59 पर्यंत", kvPhone: "फोन", passNumber: "पास क्रमांक",
+    localPassNote: "ही भेट साइट लॉगला पाठवली गेली नाही, त्यामुळे तुम्हाला भेटणाऱ्या व्यक्तीने ती मंजूर केलेली नाही. हा पास सुरक्षा कर्मचाऱ्याला दाखवा, ते {host} यांच्याकडे खात्री करतील.",
+    okPassNote: "मंजूर आणि साइट लॉगमध्ये नोंदवले. गेटवर हा पास सुरक्षा कर्मचाऱ्याला दाखवा.",
+    screenshotHint: "या पासचा स्क्रीनशॉट घ्या म्हणजे सिग्नल गेला तरी तो तुमच्याकडे राहील.", copyPass: "पास क्रमांक कॉपी करा", copied: "कॉपी झाले", newVisitor: "नवीन अभ्यागत",
+    qrAlt: "{id} साठी पास QR कोड", photoOf: "{name} यांचा फोटो"
+  }
+};
+function tr(l, k, a) {
+  var s = (T[l] && T[l][k]) || T.en[k] || k;
+  var args = typeof a === "function" ? a(l) : a;
+  if (args) Object.keys(args).forEach(function (x) { s = s.split("{" + x + "}").join(args[x]); });
+  return s;
+}
+/* Visitor text is a BiText: the chosen language, plus the same line in English (small, underneath) when that language is not English. */
+function BiText(n, e) { this.bi = true; this.n = n; this.e = e; }
+BiText.prototype.toString = function () { return this.e && this.e !== this.n ? this.n + " / " + this.e : this.n; };
+function t(k, a) { var l = S.lang || "en"; return new BiText(tr(l, k, a), l === "en" ? null : tr("en", k, a)); }
+function tv(n, e) { return new BiText(n, S.lang && S.lang !== "en" ? e : null); }
+function CE() { return CONFIG.content.en; }
+function biNodes(b) {
+  var f = document.createDocumentFragment();
+  if (!b.e || b.e === b.n) { f.appendChild(document.createTextNode(b.n)); return f; }
+  var n = document.createElement("span"); n.className = "bn"; n.textContent = b.n;
+  var e = document.createElement("span"); e.className = "be"; e.textContent = b.e;
+  f.appendChild(n); f.appendChild(e);
+  return f;
+}
+function setBi(el, k, a) { el.textContent = ""; el.appendChild(biNodes(t(k, a))); }
+function C() { return CONFIG.content[S.lang] || CONFIG.content.en; }
+function loc() { return LOCALE[S.lang] || "en-IN"; }
+
+/* ---------- helpers ---------- */
+function addChild(el, c) {
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function (x) { addChild(el, x); }); return; }
+  if (typeof c === "object" && c.bi) { el.appendChild(biNodes(c)); return; }
+  el.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+}
+function h(tag, attrs) {
+  var el = document.createElement(tag);
+  attrs = attrs || {};
+  Object.keys(attrs).forEach(function (k) {
+    var v = attrs[k];
+    if (v == null || v === false) return;
+    if (k === "class") el.className = v;
+    else if (k === "text") { if (typeof v === "object" && v.bi) el.appendChild(biNodes(v)); else el.textContent = v; }
+    else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else if (v === true) el.setAttribute(k, "");
+    else el.setAttribute(k, v);
+  });
+  for (var i = 2; i < arguments.length; i++) addChild(el, arguments[i]);
+  return el;
+}
+function store(key, val) {
+  try { if (val === undefined) return JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; }
+}
+function unstore(key) { try { localStorage.removeItem(key); } catch (e) {} }
+function dayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function fmtTime(iso, lc) {
+  var d = new Date(iso); if (isNaN(d)) return "";
+  var o = { hour: "2-digit", minute: "2-digit" };
+  if (lc && lc.slice(0, 2) !== "en") o.hour12 = false; // Hindi and Marathi read better with a 24-hour clock than with English am/pm
+  return d.toLocaleTimeString(lc || [], o);
+}
+function fmtDate(iso, lc) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString(lc || [], { weekday: "short", day: "numeric", month: "short", year: "numeric" }); }
+function errCode(e) { return e && e.code ? e.code : "error"; }
+function newPassId() {
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "", a = new Uint8Array(4);
+  crypto.getRandomValues(a);
+  for (var i = 0; i < 4; i++) out += chars[a[i] % chars.length];
+  var d = new Date();
+  return "P-" + String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" + out;
+}
+function copyText(text, btn) {
+  var done = function () { if (btn) { setBi(btn, "copied"); setTimeout(function () { setBi(btn, "copyPass"); }, 1500); } };
+  try { navigator.clipboard.writeText(text).then(done, function () {}); } catch (e) {}
+}
+function makeQR(el, text, size) {
+  el.textContent = "";
+  if (typeof QRCode === "undefined") { el.textContent = "QR unavailable"; return; }
+  new QRCode(el, { text: text, width: size, height: size, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+}
+function safeJpeg(s) { return typeof s === "string" && s.indexOf("data:image/jpeg;base64,") === 0 ? s : ""; }
+function loadPhoto(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var max = 480, w = img.naturalWidth, hh = img.naturalHeight, sc = Math.min(1, max / Math.max(w, hh));
+      var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(hh * sc));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error("unreadable")); };
+    img.src = url;
+  });
+}
+
+/* ---------- state ---------- */
+var db = null, user = null, downloads = null, uid = null, isAdmin = false;
+var S = {
+  view: "visit", step: "welcome", lang: "",
+  form: { company: "", name: "", host: "", phone: "", email: "" }, errors: {},
+  slide: 0, secs: 0, timer: null, answers: {}, wrong: {}, quizMsg: "",
+  pass: null, local: false, approval: "pending", approvalErr: "", photo: "", photoErr: "", busy: false,
+  inducted: false, indStart: 0, videoLength: 0, slideMs: 0,
+  rows: [], approvals: {}, names: {}, photos: {}, rowsReady: false, rowsError: "", search: "", scope: "today", doorUrl: "", adminMsg: "", detail: ""
+};
+var approvalUnsub = null;
+
+/* restore today's visit on this device */
+(function () {
+  var st = store("si.state");
+  if (st && st.pass && st.pass.createdAt && dayKey(new Date(st.pass.createdAt)) === dayKey()) {
+    S.pass = st.pass; S.step = st.step === "quiz" ? "induction" : (st.step === "approval" || st.step === "pass" ? "done" : (st.step || "details"));
+    S.lang = T[st.lang] ? st.lang : "en";
+    S.approval = st.approval || "pending"; S.local = !!st.local; S.photo = st.photo || "";
+    S.inducted = !!st.inducted; S.indStart = st.indStart || 0; S.videoLength = st.videoLength || 0;
+  } else unstore("si.state");
+})();
+function persist() { store("si.state", { pass: S.pass, step: S.step, lang: S.lang, approval: S.approval, local: S.local, photo: S.photo, inducted: S.inducted, indStart: S.indStart, videoLength: S.videoLength }); }
+
+/* ---------- router ---------- */
+function readHash() { S.view = location.hash === "#admin" ? "admin" : "visit"; }
+window.addEventListener("hashchange", function () { readHash(); if (S.view === "admin") startAdmin(); render(); });
+readHash();
+
+/* ---------- render ---------- */
+var app = document.getElementById("app");
+function render() {
+  clearTimer();
+  app.textContent = "";
+  var wide = S.view === "admin";
+  try { document.documentElement.lang = wide ? "en" : (S.lang || "en"); } catch (e) {}
+  var wrap = h("div", { class: "wrap" + (wide ? " wide" : "") });
+  wrap.appendChild(h("header", { class: "top" },
+    h("span", { class: "brand", text: CONFIG.siteName }),
+    wide ? h("a", { href: "#visit", text: "Visitor page" }) : null));
+  wrap.appendChild(h("div", { class: "stripe", role: "presentation" }));
+  wrap.appendChild(h("div", { style: "height:20px" }));
+  wrap.appendChild(wide ? renderAdmin() : renderVisitor());
+  if (!wide) wrap.appendChild(h("footer", null, h("a", { href: "#admin", text: "Staff log" })));
+  app.appendChild(wrap);
+  if (wide) { drawDoorQR(); if (document.getElementById("logtable")) renderLog(); }
+}
+
+function stepper() {
+  var labels = [t("stDetails"), t("stInduction"), t("stSelfie"), t("stDone")];
+  var idx = { details: 0, induction: 1, quiz: 1, selfie: 2, done: 4 }[S.step] || 0;
+  var ol = h("ol", { class: "steps" });
+  labels.forEach(function (l, i) { ol.appendChild(h("li", { class: i < idx ? "done" : i === idx ? "now" : "", text: l })); });
+  return ol;
+}
+function renderVisitor() {
+  var box = h("div");
+  var intro = S.step === "welcome" || S.step === "language";
+  if (!intro) box.appendChild(stepper());
+  var v = { welcome: viewWelcome, language: viewLanguage, details: viewDetails, induction: viewInduction, quiz: viewQuiz, selfie: viewSelfie, done: viewDone }[S.step] || viewWelcome;
+  if ((S.step === "quiz" || S.step === "selfie") && !S.inducted) v = viewInduction; // the induction cannot be bypassed
+  if (!S.lang && !intro) v = viewLanguage;
+  box.appendChild(v());
+  return box;
+}
+function startOver() {
+  unstore("si.state");
+  S.pass = null; S.step = "welcome"; S.lang = ""; S.local = false; S.approval = "pending"; S.photo = ""; S.photoErr = ""; S.approvalErr = "";
+  S.inducted = false; S.indStart = 0; S.videoLength = 0;
+  S.form = { company: "", name: "", host: "", phone: "", email: "" }; S.errors = {}; S.answers = {}; S.wrong = {}; S.quizMsg = "";
+  render(); window.scrollTo(0, 0);
+}
+
+/* --- welcome and language --- */
+function viewWelcome() {
+  return h("div", { class: "card" },
+    h("div", { class: "label-caps", text: CONFIG.siteName }),
+    h("div", { class: "greet" },
+      h("div", { class: "g1", lang: "en", text: "Welcome" }),
+      h("div", { class: "g2", lang: "hi", text: "स्वागत है" }),
+      h("div", { class: "g2", lang: "mr", text: "स्वागत आहे" })),
+    h("div", { class: "lead3 muted" },
+      h("p", { lang: "en", text: "Before you enter the site, complete a short safety induction." }),
+      h("p", { lang: "hi", text: "साइट में प्रवेश करने से पहले एक छोटा सुरक्षा इंडक्शन पूरा करें।" }),
+      h("p", { lang: "mr", text: "साइटमध्ये प्रवेश करण्यापूर्वी एक छोटे सुरक्षा इंडक्शन पूर्ण करा." })),
+    h("button", { class: "btn", type: "button", text: "Start · शुरू करें · सुरू करा", onclick: function () { S.step = "language"; render(); window.scrollTo(0, 0); } }));
+}
+function viewLanguage() {
+  var card = h("div", { class: "card" },
+    h("div", { class: "lead3" },
+      h("h2", { lang: "en", text: "Choose your language" }),
+      h("h2", { lang: "hi", class: "muted", text: "अपनी भाषा चुनें" }),
+      h("h2", { lang: "mr", class: "muted", text: "तुमची भाषा निवडा" })));
+  CONFIG.languages.forEach(function (l) {
+    card.appendChild(h("button", { class: "langbtn", type: "button", lang: l.code, onclick: function () {
+      S.lang = l.code; S.step = "details"; S.errors = {}; render(); window.scrollTo(0, 0);
+    } }, h("span", { class: "nm", text: l.name }), h("span", { class: "sub", text: l.sub })));
+  });
+  card.appendChild(h("button", { class: "btn ghost", type: "button", text: "Back · वापस · मागे", onclick: function () { S.step = "welcome"; render(); } }));
+  return card;
+}
+
+/* --- step 1: details --- */
+function field(id, label, key, opts) {
+  opts = opts || {};
+  var err = S.errors[key];
+  var input = h("input", { id: id, type: opts.type || "text", name: key, value: S.form[key], autocomplete: opts.ac || "off", inputmode: opts.mode, maxlength: opts.max || 80,
+    lang: "en", autocapitalize: opts.type === "tel" || opts.mode === "email" ? null : "words", spellcheck: "false",
+    "aria-invalid": err ? "true" : null, "aria-describedby": err ? id + "-e" : null,
+    oninput: function (e) { S.form[key] = e.target.value; },
+    onkeydown: function (e) { if (e.key === "Enter") { e.preventDefault(); submitDetails(); } } });
+  return h("div", { class: "field" + (err ? " bad" : "") },
+    h("label", { for: id, text: label }), input,
+    err ? h("span", { class: "err", id: id + "-e", text: err }) : null);
+}
+function viewDetails() {
+  return h("div", { class: "card" },
+    h("div", null, h("h1", { text: t("signTitle") }), h("p", { class: "muted", style: "margin-top:8px", text: t("signLead") })),
+    h("div", { class: "note ok", text: t("engHint") }),
+    field("f-company", t("fCompany"), "company", { ac: "organization" }),
+    field("f-name", t("fName"), "name", { ac: "name" }),
+    field("f-host", t("fHost"), "host"),
+    field("f-phone", t("fPhone"), "phone", { type: "tel", ac: "tel", mode: "tel", max: 20 }),
+    field("f-email", t("fEmail"), "email", { mode: "email", ac: "email", max: 80 }),
+    S.busy ? h("p", { class: "muted", text: t("sending") }) : null,
+    h("button", { class: "btn", type: "button", disabled: S.busy ? true : null, text: t("requestEntry"), onclick: submitDetails }),
+    h("p", { class: "hint", text: t("privacy") }),
+    h("button", { class: "btn ghost small", type: "button", text: t("back"), onclick: function () { S.step = "language"; render(); } }));
+}
+async function submitDetails() {
+  if (S.busy) return;
+  var f = S.form, e = {};
+  ["company", "name", "host", "phone", "email"].forEach(function (k) { f[k] = (f[k] || "").trim(); });
+  var LATIN = /^[ -~ -ɏ]+$/; // English (Latin) letters, digits and punctuation only
+  if (!f.company) e.company = t("errCompany"); else if (!LATIN.test(f.company)) e.company = t("errLatin");
+  if (!f.name) e.name = t("errName"); else if (!LATIN.test(f.name)) e.name = t("errLatin");
+  if (!f.host) e.host = t("errHost"); else if (!LATIN.test(f.host)) e.host = t("errLatin");
+  var digits = f.phone.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 13) e.phone = t("errPhone");
+  if (f.email && !/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(f.email)) e.email = t("errEmail");
+  S.errors = e;
+  if (Object.keys(e).length) { render(); var first = app.querySelector(".field.bad input"); if (first) first.focus(); return; }
+  S.busy = true; render();
+  try { await ready; } catch (x) {}
+  var now = new Date().toISOString();
+  var entry = { id: newPassId(), name: f.name, company: f.company, host: f.host, phone: f.phone, email: f.email, createdAt: now, inductedAt: "", quizScore: "", hasPhoto: false, status: "requested", lang: S.lang };
+  S.pass = entry; S.approval = "pending"; S.approvalErr = "";
+  S.busy = false; S.local = !(db && uid);
+  S.step = "induction"; S.slide = 0; S.inducted = false; S.indStart = Date.now(); S.videoLength = 0;
+  persist(); render(); window.scrollTo(0, 0);
+}
+
+/* --- step 2: induction (video if set for this language, otherwise slides) --- */
+var cleanups = [];
+function clearTimer() {
+  if (S.timer) { clearInterval(S.timer); S.timer = null; }
+  while (cleanups.length) { try { cleanups.pop()(); } catch (e) {} }
+}
+function videoSrc() { return (CONFIG.videos && CONFIG.videos[S.lang]) || ""; }
+function useVideo() { return !!videoSrc(); }
+function inductionRequiredSeconds() { return useVideo() ? (S.videoLength || 0) : C().slides.length * CONFIG.minSeconds; }
+function viewInduction() { return useVideo() ? viewVideo() : viewSlide(); }
+function toQuiz() { S.inducted = true; S.step = "quiz"; S.answers = {}; S.wrong = {}; S.quizMsg = ""; persist(); render(); window.scrollTo(0, 0); }
+function fmtClock(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function localNote() { return S.local ? h("div", { class: "note bad", text: t("localNote") }) : null; }
+
+/* Safety video: no controls bar, no fast-forward, no speed change, pauses when the page is hidden. The visitor can only continue after it has played to the end. */
+function viewVideo() {
+  var maxW = 0, finished = false;
+  var vid = h("video", { src: videoSrc(), playsinline: true, preload: "metadata", controlslist: "nodownload noplaybackrate noremoteplayback", disablepictureinpicture: true,
+    style: "width:100%;max-height:60vh;background:#000;border-radius:4px;display:block", oncontextmenu: function (e) { e.preventDefault(); } });
+  vid.disablePictureInPicture = true; vid.controls = false;
+  var bar = h("i", { style: "width:0%" }), time = h("span", { class: "hint", text: "0:00" });
+  var play = h("button", { class: "btn", type: "button", text: t("playVideo"), onclick: function () { if (vid.paused) vid.play().catch(function () {}); else vid.pause(); } });
+  var go = h("button", { class: "btn", type: "button", disabled: true, text: t("watchToContinue"), onclick: function () { if (finished) toQuiz(); } });
+  var msg = h("div", { class: "note bad", role: "alert", hidden: true });
+  function paint() {
+    var d = vid.duration || 0;
+    bar.style.width = d ? Math.min(100, Math.round(maxW / d * 100)) + "%" : "0%";
+    time.textContent = fmtClock(vid.currentTime) + " / " + fmtClock(d);
+    setBi(play, finished ? "watchAgain" : (vid.paused ? (maxW > 0 ? "resume" : "playVideo") : "pause"));
+  }
+  vid.addEventListener("loadedmetadata", function () { S.videoLength = Math.floor(vid.duration); paint(); });
+  vid.addEventListener("timeupdate", function () {
+    if (vid.seeking) return;
+    if (vid.currentTime > maxW + 1.5) { vid.currentTime = maxW; return; }
+    if (vid.currentTime > maxW) maxW = vid.currentTime;
+    paint();
+  });
+  vid.addEventListener("seeking", function () { if (vid.currentTime > maxW + 0.5) vid.currentTime = maxW; });
+  vid.addEventListener("ratechange", function () { if (vid.playbackRate !== 1) vid.playbackRate = 1; });
+  vid.addEventListener("pause", paint); vid.addEventListener("play", paint);
+  vid.addEventListener("ended", function () {
+    if (maxW >= (vid.duration || 0) - 1.5) { finished = true; S.videoLength = Math.floor(vid.duration); go.disabled = false; setBi(go, "takeCheck"); }
+    paint();
+  });
+  vid.addEventListener("error", function () { msg.hidden = false; setBi(msg, "videoErr"); });
+  var onVis = function () { if (document.visibilityState !== "visible" && !vid.paused) vid.pause(); };
+  document.addEventListener("visibilitychange", onVis);
+  cleanups.push(function () { document.removeEventListener("visibilitychange", onVis); try { vid.pause(); } catch (e) {} });
+  return h("div", { class: "card" },
+    localNote(),
+    h("div", { class: "label-caps", text: t("videoLabel") }),
+    h("h2", { text: t("videoTitle") }),
+    h("p", { class: "muted", text: t("videoRules") }),
+    vid, h("div", { class: "bar", role: "progressbar", "aria-label": t("videoProgress") }, bar), time, msg, play, go);
+}
+
+function viewSlide() {
+  var slides = C().slides, sl = slides[S.slide], total = slides.length, last = S.slide === total - 1;
+  var need = CONFIG.minSeconds * 1000;
+  S.slideMs = 0; S.secs = CONFIG.minSeconds;
+  var btn = h("button", { class: "btn", type: "button", disabled: true, onclick: function () {
+    if (S.slideMs < need) return; // the time lock is checked here too, not only on the button
+    if (last) { toQuiz(); return; }
+    S.slide++; persist(); render(); window.scrollTo(0, 0);
+  } });
+  function label() { setBi(btn, S.secs > 0 ? "readSlide" : (last ? "takeCheckLong" : "next"), { s: S.secs }); }
+  label();
+  var lastTick = Date.now();
+  S.timer = setInterval(function () {
+    var now = Date.now();
+    if (document.visibilityState === "visible") S.slideMs += Math.min(now - lastTick, 1000); // time only counts while this page is on screen
+    lastTick = now;
+    S.secs = Math.max(0, Math.ceil((need - S.slideMs) / 1000)); label();
+    if (S.slideMs >= need) { btn.disabled = false; clearTimer(); }
+  }, 250);
+  var pct = Math.round((S.slide / (total + 1)) * 100);
+  return h("div", { class: "card" },
+    localNote(),
+    h("div", { class: "label-caps", text: t("slideOf", { n: S.slide + 1, total: total }) }),
+    h("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, h("i", { style: "width:" + pct + "%" })),
+    h("h2", { text: tv(sl.title, CE().slides[S.slide].title) }),
+    h("p", { class: "slide-lead", text: tv(sl.lead, CE().slides[S.slide].lead) }),
+    h("ul", { class: "points" }, sl.points.map(function (p, pi) { return h("li", { text: tv(p, CE().slides[S.slide].points[pi]) }); })),
+    btn);
+}
+
+/* --- understanding check --- */
+function viewQuiz() {
+  var quiz = C().quiz;
+  var card = h("div", { class: "card" },
+    h("div", { class: "label-caps", text: t("quizLabel") }),
+    h("div", { class: "bar" }, h("i", { style: "width:" + Math.round(C().slides.length / (C().slides.length + 1) * 100) + "%" })),
+    h("h2", { text: t("quizTitle") }));
+  quiz.forEach(function (q, qi) {
+    var fs = h("fieldset", { class: "q" + (S.wrong[qi] ? " wrong" : "") }, h("legend", { text: tv(q.q, CE().quiz[qi].q) }));
+    q.options.forEach(function (o, oi) {
+      var id = "q" + qi + "o" + oi;
+      fs.appendChild(h("label", { class: "opt", for: id },
+        h("input", { type: "radio", id: id, name: "q" + qi, checked: S.answers[qi] === oi ? true : null, onchange: function () { S.answers[qi] = oi; } }),
+        h("span", { text: tv(o, CE().quiz[qi].options[oi]) })));
+    });
+    card.appendChild(fs);
+  });
+  if (S.quizMsg) card.appendChild(h("div", { class: "note bad", role: "alert", text: S.quizMsg }));
+  card.appendChild(h("button", { class: "btn", type: "button", text: t("checkAnswers"), onclick: submitQuiz }));
+  card.appendChild(h("button", { class: "btn ghost", type: "button", text: t("watchInductionAgain"), onclick: function () { S.step = "induction"; S.slide = 0; S.inducted = false; persist(); render(); window.scrollTo(0, 0); } }));
+  return card;
+}
+function submitQuiz() {
+  var quiz = C().quiz, wrong = {}, missing = false;
+  quiz.forEach(function (q, i) {
+    if (S.answers[i] === undefined) missing = true;
+    else if (S.answers[i] !== q.answer) wrong[i] = true;
+  });
+  S.wrong = wrong;
+  if (missing) { S.quizMsg = t("quizMissing"); render(); return; }
+  if (Object.keys(wrong).length) {
+    S.quizMsg = t("quizWrong");
+    Object.keys(wrong).forEach(function (k) { delete S.answers[k]; });
+    render(); return;
+  }
+  S.step = "selfie"; S.quizMsg = ""; persist(); render(); window.scrollTo(0, 0);
+}
+
+/* --- selfie for the certificate --- */
+async function takePhoto(file) {
+  S.photoErr = "";
+  try { S.photo = await loadPhoto(file); } catch (e) { S.photoErr = t("photoReadErr"); }
+  persist(); render();
+}
+function fileBtn(label, capture, cls) {
+  var input = h("input", { type: "file", accept: "image/*", class: "vh", capture: capture ? "user" : null,
+    onchange: function (e) { var f = e.target.files && e.target.files[0]; if (f) takePhoto(f); } });
+  return h("label", { class: "btn filebtn " + cls }, label, input);
+}
+function viewSelfie() {
+  var prev = S.photo ? h("div", { class: "selfie" }, h("img", { src: S.photo, alt: t("selfieAlt") })) : h("div", { class: "selfie", text: t("photoPlaceholder") });
+  return h("div", { class: "card" },
+    h("div", { class: "label-caps", text: t("lastStep") }),
+    h("h2", { text: t("selfieTitle") }),
+    h("p", { class: "muted", text: t("selfieLead") }),
+    prev,
+    S.photoErr ? h("div", { class: "note bad", role: "alert", text: S.photoErr }) : null,
+    fileBtn(S.photo ? t("retakeSelfie") : t("takeSelfie"), true, S.photo ? "ghost" : ""),
+    fileBtn(t("choosePhoto"), false, "ghost"),
+    h("button", { class: "btn", type: "button", disabled: !S.photo || S.busy ? true : null, text: S.busy ? t("saving") : t("finish"), onclick: finishInduction }));
+}
+async function finishInduction() {
+  if (!S.photo || S.busy) return;
+  if (!S.inducted) { S.step = "induction"; S.slide = 0; render(); return; }
+  S.busy = true; S.photoErr = ""; render();
+  var now = new Date().toISOString(), id = S.pass.id, n = C().quiz.length;
+  var patch = { inductedAt: now, quizScore: n + "/" + n, hasPhoto: true, status: "on-site", lang: S.lang,
+    indMode: useVideo() ? "video" : "slides", indSeconds: S.indStart ? Math.round((Date.now() - S.indStart) / 1000) : 0, indRequired: inductionRequiredSeconds() };
+  var full = {};
+  Object.keys(S.pass).forEach(function (k) { full[k] = S.pass[k]; });
+  Object.keys(patch).forEach(function (k) { full[k] = patch[k]; });
+  full.status = "requested";
+  var sent = false;
+  if (db && uid && !S.local) {
+    try {
+      await db.doc("visits/" + uid + "/photos/" + id).set({ id: id, jpeg: S.photo, takenAt: now });
+      var ref = db.doc("visits/" + uid), snap = await ref.get(), rec = {};
+      rec[id] = full;
+      if (snap.exists) await ref.update({ entries: rec }); else await ref.set({ entries: rec });
+      sent = true;
+    } catch (e) { S.busy = false; S.photoErr = t("sendErr", { code: errCode(e) }); render(); return; }
+  }
+  Object.keys(patch).forEach(function (k) { S.pass[k] = patch[k]; });
+  S.busy = false; S.local = !sent;
+  S.step = "done";
+  persist();
+  render(); window.scrollTo(0, 0);
+}
+
+/* --- final page: the visitor's part ends at submit --- */
+function viewDone() {
+  var p = S.pass;
+  if (!p) return viewDetails();
+  var lead = p.email ? t("doneLeadEmail", { host: p.host, phone: p.phone, email: p.email }) : t("doneLead", { host: p.host, phone: p.phone });
+  var rows = [
+    h("div", null, h("dt", { text: t("kvName") }), h("dd", { text: p.name })),
+    h("div", null, h("dt", { text: t("kvCompany") }), h("dd", { text: p.company })),
+    h("div", null, h("dt", { text: t("kvMeeting") }), h("dd", { text: p.host })),
+    h("div", null, h("dt", { text: t("kvPhone") }), h("dd", { text: p.phone }))
+  ];
+  if (p.email) rows.push(h("div", null, h("dt", { text: t("kvEmail") }), h("dd", { text: p.email })));
+  rows.push(h("div", null, h("dt", { text: t("kvRequest") }), h("dd", { style: "font-family:var(--mono)", text: p.id })));
+  return h("div", { class: "card" },
+    h("h1", { text: t("doneTitle") }),
+    S.local ? h("div", { class: "note bad", role: "alert", text: t("doneLocal") }) : h("p", { class: "slide-lead", text: lead }),
+    h("dl", { class: "kv" }, rows),
+    h("p", { class: "hint", text: t("doneKeep") }),
+    h("p", { class: "hint", text: t("doneNothing") }),
+    h("button", { class: "btn ghost", type: "button", text: t("newVisitor"), onclick: startOver }));
+}
+
+/* ---------- staff (English) ---------- */
+function flatten(snap) {
+  var out = [];
+  snap.docs.forEach(function (d) {
+    var data = d.data() || {}, entries = data.entries || {};
+    Object.keys(entries).forEach(function (k) {
+      var e = entries[k];
+      if (e && typeof e === "object") out.push({ uid: d.id, id: String(e.id || k), name: String(e.name || ""), company: String(e.company || ""), host: String(e.host || ""), phone: String(e.phone || ""),
+        createdAt: String(e.createdAt || ""), inductedAt: String(e.inductedAt || ""), status: e.status === "left" ? "left" : String(e.status || ""), leftAt: e.leftAt ? String(e.leftAt) : "", quizScore: String(e.quizScore || ""), hasPhoto: !!e.hasPhoto,
+        indMode: e.indMode === "video" ? "video" : "slides", indSeconds: Number(e.indSeconds) || 0, indRequired: Number(e.indRequired) || 0,
+        lang: e.lang === "hi" ? "Hindi" : e.lang === "mr" ? "Marathi" : e.lang === "en" ? "English" : "",
+        langCode: (e.lang === "hi" || e.lang === "mr" || e.lang === "en") ? e.lang : "", email: String(e.email || "") });
+    });
+  });
+  out.sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
+  return out;
+}
+var STAGE_LABEL = { waiting: "Waiting", inducting: "Inducting", onsite: "On site", left: "Left", declined: "Declined" };
+var STAGE_CLASS = { waiting: "wait", inducting: "off", onsite: "on", left: "off", declined: "no" };
+function stageOf(r) {
+  var ap = S.approvals[r.id], st = ap && ap.state;
+  if (r.status === "left") return "left";
+  if (st === "declined") return "declined";
+  if (st === "approved") return r.inductedAt ? "onsite" : "inducting";
+  return "waiting";
+}
+function approverName(r) { var ap = S.approvals[r.id]; if (!ap || !ap.by) return ""; return S.names[ap.by] || ""; }
+function loadNames() {
+  if (!user) return;
+  var ids = [];
+  Object.keys(S.approvals).forEach(function (k) { var b = S.approvals[k].by; if (b && !S.names[b] && ids.indexOf(b) < 0) ids.push(b); });
+  if (!ids.length) return;
+  user.profiles(ids).then(function (ps) {
+    ids.forEach(function (i) { S.names[i] = (ps[i] && ps[i].name) || "Staff"; });
+    if (S.view === "admin") renderLog();
+  }, function () {});
+}
+var adminStarted = false;
+async function startAdmin() {
+  try { await ready; } catch (e) {}
+  if (adminStarted || !db || !isAdmin) return;
+  adminStarted = true;
+  var seen = { rows: false, ap: false };
+  var tm = setTimeout(function () { if (!seen.rows) { S.rowsError = "The site log is taking a while to load."; if (S.view === "admin") renderLog(); } }, 10000);
+  db.collection("visits").onSnapshot(function (snap) {
+    clearTimeout(tm); seen.rows = true; S.rows = flatten(snap); S.rowsReady = true; S.rowsError = "";
+    if (S.view === "admin") renderLog();
+  }, function (err) { clearTimeout(tm); S.rowsError = "Could not read the site log (" + errCode(err) + ")."; if (S.view === "admin") renderLog(); });
+  db.collection("approvals").onSnapshot(function (snap) {
+    var m = {};
+    snap.docs.forEach(function (d) { var x = d.data() || {}; m[d.id] = { state: x.state === "approved" ? "approved" : x.state === "declined" ? "declined" : "", at: String(x.at || ""), by: String(x.by || ""), sentAt: String(x.sentAt || "") }; if (x.by && x.byName) S.names[x.by] = String(x.byName); });
+    S.approvals = m; loadNames();
+    if (S.view === "admin") renderLog();
+  }, function (err) { S.rowsError = "Could not read approvals (" + errCode(err) + ")."; if (S.view === "admin") renderLog(); });
+}
+function visibleRows() {
+  var q = S.search.trim().toLowerCase(), today = dayKey();
+  return S.rows.filter(function (r) {
+    var st = stageOf(r);
+    if (S.scope === "today" && dayKey(new Date(r.createdAt)) !== today) return false;
+    if (S.scope === "waiting" && st !== "waiting") return false;
+    if (S.scope === "onsite" && st !== "onsite") return false;
+    if (!q) return true;
+    return (r.name + " " + r.company + " " + r.host + " " + r.phone + " " + r.id).toLowerCase().indexOf(q) !== -1;
+  });
+}
+function renderAdmin() {
+  var box = h("div");
+  if (!db) { box.appendChild(h("div", { class: "card" }, h("h1", { text: "Staff log" }), h("p", { class: "muted", text: window.staffAuth && window.staffAuth.configured ? "Could not connect to the site log. Check your internet connection and reload." : "The shared site log is not set up yet. Add the Firebase settings to firebase-config.js." }))); return box; }
+  if (!isAdmin) {
+    var em = window.staffAuth ? window.staffAuth.email() : "";
+    box.appendChild(h("div", { class: "card" }, h("h1", { text: "Staff sign-in" }),
+      h("p", { class: "muted", text: em ? (em + " is not on the staff list for approving visitors.") : "Approvals and the visitor log are only for listed staff. Sign in with your Google account." }),
+      h("div", { class: "row" },
+        em ? h("button", { class: "btn ghost", type: "button", text: "Sign out", onclick: function () { window.staffAuth.signOut(); } })
+           : h("button", { class: "btn", type: "button", text: "Sign in with Google", onclick: function (e) { e.target.disabled = true; window.staffAuth.signIn().catch(function () { e.target.disabled = false; S.adminMsg = "Sign-in did not complete."; render(); }); } }))));
+    return box;
+  }
+  box.appendChild(h("h1", { text: "Visitor log" }));
+  box.appendChild(h("div", { id: "stats", class: "stats", style: "margin-top:16px" }));
+  box.appendChild(h("section", { id: "waiting" }));
+  box.appendChild(h("section", { id: "tosend" }));
+  box.appendChild(h("section", { id: "detail" }));
+  if (!S.doorUrl) S.doorUrl = location.href.split("#")[0];
+  var urlIn = h("input", { id: "door-url", type: "url", value: S.doorUrl, autocomplete: "off", oninput: function (e) { S.doorUrl = e.target.value; drawDoorQR(); } });
+  box.appendChild(h("section", { class: "panel" },
+    h("h2", { text: "Door QR code" }),
+    h("div", { class: "doorqr" },
+      h("div", { class: "qrbox", id: "doorqr", role: "img", "aria-label": "QR code that opens the visitor page" }),
+      h("div", { class: "info" },
+        h("p", { class: "muted", text: "Visitors scan this at the door and land on the welcome page. It points to the address below. Paste the public link you share with visitors if it differs." }),
+        h("div", { class: "field" }, h("label", { for: "door-url", text: "Visitor page address" }), urlIn),
+        h("div", { class: "row" }, h("button", { class: "btn small", type: "button", text: "Save QR image", onclick: saveDoorQR })),
+        S.adminMsg ? h("p", { class: "hint", text: S.adminMsg }) : null))));
+  var search = h("input", { id: "log-search", type: "search", placeholder: "Search name, company, host, phone, pass", value: S.search, "aria-label": "Search visits", oninput: function (e) { S.search = e.target.value; renderLog(); } });
+  var scope = h("select", { id: "log-scope", "aria-label": "Filter visits", onchange: function (e) { S.scope = e.target.value; renderLog(); } },
+    h("option", { value: "today", text: "Today" }), h("option", { value: "waiting", text: "Waiting for approval" }), h("option", { value: "onsite", text: "On site now" }), h("option", { value: "all", text: "All visits" }));
+  scope.value = S.scope;
+  box.appendChild(h("section", { class: "panel" },
+    h("div", { class: "row", style: "justify-content:space-between" },
+      h("h2", { text: "Visits" }),
+      h("button", { class: "btn ghost small", type: "button", text: "Export CSV", onclick: exportCSV })),
+    h("div", { class: "row" }, h("div", { style: "flex:1 1 220px" }, search), h("div", { style: "flex:0 1 200px" }, scope)),
+    S.rowsError ? h("div", { class: "note bad", role: "alert", text: S.rowsError }) : null,
+    h("div", { class: "tablewrap", id: "logtable" })));
+  renderLog();
+  return box;
+}
+function pill(r) { var st = stageOf(r); return h("span", { class: "pill " + STAGE_CLASS[st], text: STAGE_LABEL[st] }); }
+function renderLog() {
+  var stats = document.getElementById("stats"), host = document.getElementById("logtable");
+  if (!stats || !host) return;
+  var today = dayKey();
+  var todayRows = S.rows.filter(function (r) { return dayKey(new Date(r.createdAt)) === today; });
+  var count = function (st) { return todayRows.filter(function (r) { return stageOf(r) === st; }).length; };
+  stats.textContent = "";
+  [["On site now", count("onsite")], ["Waiting for approval", count("waiting")], ["Requests today", todayRows.length]].forEach(function (s) {
+    stats.appendChild(h("div", { class: "stat" }, h("b", { text: String(s[1]) }), h("span", { class: "label-caps", text: s[0] })));
+  });
+  renderWaiting(); renderSend(); renderDetail();
+  host.textContent = "";
+  var rows = visibleRows();
+  if (!S.rowsReady && !S.rowsError) { host.appendChild(h("div", { class: "empty", text: "Loading the site log..." })); return; }
+  if (!rows.length) { host.appendChild(h("div", { class: "empty", text: S.rows.length ? "No visits match this filter." : "No visits yet. They appear here as soon as someone finishes the induction and requests approval." })); return; }
+  var tb = h("tbody");
+  rows.forEach(function (r) {
+    var st = stageOf(r);
+    tb.appendChild(h("tr", null,
+      h("td", { class: "num", text: fmtTime(r.createdAt) + (S.scope === "all" ? ", " + new Date(r.createdAt).toLocaleDateString([], { day: "numeric", month: "short" }) : "") }),
+      h("td", { text: r.name }), h("td", { text: r.company }), h("td", { text: r.host }), h("td", { class: "num", text: r.phone }),
+      h("td", { style: "font-family:var(--mono)", text: r.id }),
+      h("td", null, pill(r)),
+      h("td", null, h("div", { class: "row" },
+        h("button", { class: "btn ghost small", type: "button", text: "View", onclick: function () { S.detail = r.id; renderDetail(true); } }),
+        st === "onsite" ? h("button", { class: "btn ghost small", type: "button", text: "Mark left", onclick: function (e) { markLeft(r, e.target); } }) : null))));
+  });
+  host.appendChild(h("table", null,
+    h("thead", null, h("tr", null, ["Time in", "Name", "Company", "Meeting", "Phone", "Pass", "Status", ""].map(function (x) { return h("th", { text: x }); }))), tb));
+}
+function fmtDur(s) { s = Math.round(s); return Math.floor(s / 60) + "m " + String(s % 60).padStart(2, "0") + "s"; }
+function inductionShort(r) { return !!r.inductedAt && r.indRequired > 0 && r.indSeconds < r.indRequired * 0.9; }
+function inductionText(r) {
+  if (!r.inductedAt) return "Not completed";
+  var x = "Completed " + fmtTime(r.inductedAt) + " (" + r.quizScore + ")";
+  if (r.indSeconds) x += ", took " + fmtDur(r.indSeconds) + " of " + fmtDur(r.indRequired) + " needed (" + r.indMode + ")";
+  return x;
+}
+function waLink(r, msg) {
+  var d = String(r.phone || "").replace(/\D/g, "");
+  if (d.length === 10) d = CONFIG.countryCode + d; else if (d.length === 11 && d.charAt(0) === "0") d = CONFIG.countryCode + d.slice(1);
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(msg);
+}
+function passMessage(r) {
+  var a = { name: r.name, site: CONFIG.siteName, host: r.host, id: r.id }, en = tr("en", "passMsg", a);
+  return r.langCode && r.langCode !== "en" ? tr(r.langCode, "passMsg", a) + "\n\n" + en : en;
+}
+function copyPlain(text, btn) {
+  var o = btn.textContent;
+  var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = o; }, 1500); };
+  try { navigator.clipboard.writeText(text).then(done, function () {}); } catch (e) {}
+}
+function renderSend() {
+  var el = document.getElementById("tosend"); if (!el) return;
+  el.textContent = ""; el.className = "";
+  var today = dayKey();
+  var list = S.rows.filter(function (r) { var ap = S.approvals[r.id]; return ap && ap.state === "approved" && !ap.sentAt && r.status !== "left" && dayKey(new Date(r.createdAt)) === today; });
+  if (!list.length) return;
+  el.className = "panel attn";
+  el.appendChild(h("h2", { text: "Pass to send (" + list.length + ")" }));
+  el.appendChild(h("p", { class: "muted", text: "These visits are approved. Send each visitor their pass number, then mark it sent. WhatsApp opens with the message already written." }));
+  list.forEach(function (r) {
+    var msg = passMessage(r);
+    el.appendChild(h("div", { class: "req" },
+      h("div", { class: "who" }, h("b", { text: r.name + ", " + r.company }), h("span", { class: "muted", text: r.phone + (r.email ? " · " + r.email : "") + " · " + r.id })),
+      h("div", { class: "row" },
+        h("a", { class: "btn small", href: waLink(r, msg), target: "_blank", rel: "noopener noreferrer", text: "Send on WhatsApp" }),
+        h("button", { class: "btn ghost small", type: "button", text: "Copy message", onclick: function (e) { copyPlain(msg, e.target); } }),
+        h("button", { class: "btn ghost small", type: "button", text: "Mark sent", onclick: function (e) { markSent(r, e.target); } }))));
+  });
+}
+async function markSent(r, btn) {
+  btn.disabled = true;
+  try { await db.doc("approvals/" + r.id).update({ sentAt: new Date().toISOString() }); }
+  catch (e) { btn.disabled = false; S.rowsError = "Could not save that (" + errCode(e) + ")."; render(); }
+}
+function ensurePhoto(r) {
+  if (S.photos[r.id] !== undefined || !db || !r.hasPhoto) { if (S.photos[r.id] === undefined && !r.hasPhoto) S.photos[r.id] = "none"; return; }
+  S.photos[r.id] = "loading";
+  db.doc("visits/" + r.uid + "/photos/" + r.id).get().then(function (snap) {
+    S.photos[r.id] = snap.exists ? safeJpeg((snap.data() || {}).jpeg) || "none" : "none";
+    if (S.view === "admin") renderLog();
+  }, function () { S.photos[r.id] = "none"; if (S.view === "admin") renderLog(); });
+}
+function renderWaiting() {
+  var el = document.getElementById("waiting"); if (!el) return;
+  el.textContent = ""; el.className = "";
+  var today = dayKey();
+  var list = S.rows.filter(function (r) { return stageOf(r) === "waiting" && dayKey(new Date(r.createdAt)) === today; });
+  if (!list.length) return;
+  el.className = "panel attn";
+  el.appendChild(h("h2", { text: "Waiting for approval (" + list.length + ")" }));
+  list.forEach(function (r) {
+    ensurePhoto(r);
+    var ph = S.photos[r.id];
+    el.appendChild(h("div", { class: "req" },
+      ph && ph !== "loading" && ph !== "none" ? h("img", { class: "photo", style: "width:56px;height:70px", src: ph, alt: "Photo of " + r.name }) : null,
+      h("div", { class: "who" }, h("b", { text: r.name + ", " + r.company }), h("span", { class: "muted", text: "To meet " + r.host + " · " + r.phone + " · inducted " + fmtTime(r.inductedAt || r.createdAt) + (r.indSeconds ? " · took " + fmtDur(r.indSeconds) : "") + (r.lang ? " · " + r.lang : "") }),
+        inductionShort(r) ? h("span", { class: "pill no", style: "margin-top:4px", text: "Induction too short" }) : null),
+      h("div", { class: "row" },
+        h("button", { class: "btn small", type: "button", text: "Approve", onclick: function (e) { decide(r, "approved", e.target); } }),
+        h("button", { class: "btn danger small", type: "button", text: "Decline", onclick: function (e) { decide(r, "declined", e.target); } }))));
+  });
+}
+function renderDetail(scroll) {
+  var el = document.getElementById("detail"); if (!el) return;
+  el.textContent = ""; el.className = "";
+  var r = S.rows.filter(function (x) { return x.id === S.detail; })[0];
+  if (!r) return;
+  el.className = "panel";
+  var st = stageOf(r), ap = S.approvals[r.id];
+  ensurePhoto(r);
+  var ph = S.photos[r.id];
+  var photo = ph && ph !== "loading" && ph !== "none" ? h("img", { class: "photo", style: "width:120px;height:150px", src: ph, alt: "Photo of " + r.name }) : h("div", { class: "photo", style: "width:120px;height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:var(--muted)", text: ph === "loading" ? "Loading photo" : "No photo yet" });
+  var apText = ap && ap.state ? (ap.state === "approved" ? "Approved" : "Declined") + (ap.at ? " " + fmtTime(ap.at) : "") + (approverName(r) ? " by " + approverName(r) : "") : "Not decided";
+  el.appendChild(h("div", { class: "row", style: "justify-content:space-between" }, h("h2", { text: r.name }),
+    h("button", { class: "btn ghost small", type: "button", text: "Close", onclick: function () { S.detail = ""; renderDetail(); } })));
+  el.appendChild(h("div", { class: "detail-grid" }, photo,
+    h("dl", { class: "kv" },
+      h("div", null, h("dt", { text: "Company" }), h("dd", { text: r.company })),
+      h("div", null, h("dt", { text: "Meeting" }), h("dd", { text: r.host })),
+      h("div", null, h("dt", { text: "Phone" }), h("dd", { text: r.phone })),
+      h("div", null, h("dt", { text: "Email" }), h("dd", { text: r.email || "Not given" })),
+      h("div", null, h("dt", { text: "Pass" }), h("dd", { style: "font-family:var(--mono)", text: r.id })),
+      h("div", null, h("dt", { text: "Language" }), h("dd", { text: r.lang || "Not recorded" })),
+      h("div", null, h("dt", { text: "Approval" }), h("dd", { text: apText })),
+      h("div", null, h("dt", { text: "Pass sent" }), h("dd", { text: ap && ap.sentAt ? "Sent " + fmtTime(ap.sentAt) : (ap && ap.state === "approved" ? "Not sent yet" : "After approval") })),
+      h("div", null, h("dt", { text: "Induction" }), h("dd", { text: inductionText(r) })),
+      h("div", null, h("dt", { text: "Status" }), h("dd", null, pill(r))))));
+  if (inductionShort(r)) el.appendChild(h("div", { class: "note bad", role: "alert", text: "This induction was completed faster than its minimum length. Check with the visitor before approving." }));
+  var acts = h("div", { class: "row" });
+  if (st === "waiting" || st === "declined") acts.appendChild(h("button", { class: "btn small", type: "button", text: "Approve", onclick: function (e) { decide(r, "approved", e.target); } }));
+  if (st === "waiting" || st === "inducting" || st === "onsite") acts.appendChild(h("button", { class: "btn danger small", type: "button", text: "Decline", onclick: function (e) { decide(r, "declined", e.target); } }));
+  if (st === "onsite") acts.appendChild(h("button", { class: "btn ghost small", type: "button", text: "Mark left", onclick: function (e) { markLeft(r, e.target); } }));
+  el.appendChild(acts);
+  if (scroll) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function decide(r, state, btn) {
+  btn.disabled = true;
+  try { await db.doc("approvals/" + r.id).set({ state: state, at: new Date().toISOString(), by: uid || "", byName: window.staffAuth ? window.staffAuth.name() : "" }); }
+  catch (e) { btn.disabled = false; S.rowsError = "Could not save that decision (" + errCode(e) + ")."; render(); }
+}
+async function markLeft(r, btn) {
+  btn.disabled = true;
+  try { var rec = {}; rec[r.id] = { status: "left", leftAt: new Date().toISOString() }; await db.doc("visits/" + r.uid).update({ entries: rec }); }
+  catch (e) { btn.disabled = false; S.rowsError = "Could not update that visit (" + errCode(e) + ")."; render(); }
+}
+function csvCell(v) { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+async function exportCSV() {
+  if (!downloads) { S.adminMsg = "Saving files is not available in this view."; render(); return; }
+  var rows = visibleRows();
+  var head = ["Pass", "Name", "Company", "Meeting", "Phone", "Email", "Language", "Requested at", "Approval", "Approved by", "Induction completed", "Induction seconds", "Seconds required", "Check score", "Status", "Left at", "Pass sent"];
+  var lines = [head.map(csvCell).join(",")].concat(rows.map(function (r) {
+    var ap = S.approvals[r.id] || {};
+    return [r.id, r.name, r.company, r.host, r.phone, r.email, r.lang, r.createdAt, ap.state || "pending", approverName(r), r.inductedAt, r.indSeconds, r.indRequired, r.quizScore, STAGE_LABEL[stageOf(r)], r.leftAt, ap.sentAt || ""].map(csvCell).join(",");
+  }));
+  try { await downloads.save({ filename: "site-visits-" + dayKey() + ".csv", data: lines.join("\r\n") }); } catch (e) {}
+}
+function drawDoorQR() { var el = document.getElementById("doorqr"); if (el && S.doorUrl) makeQR(el, S.doorUrl, 176); }
+async function saveDoorQR() {
+  var c = document.querySelector("#doorqr canvas");
+  if (!downloads || !c) { S.adminMsg = "Take a screenshot of the code instead; saving is not available here."; render(); return; }
+  var blob = await new Promise(function (res) { c.toBlob(res, "image/png"); });
+  if (!blob) return;
+  try { await downloads.save({ filename: "door-qr.png", data: blob }); } catch (e) {}
+}
+
+/* ---------- boot ---------- */
+var ready = (async function () {
+  try { db = await claude.use("db"); } catch (e) { db = null; }
+  try { user = await claude.use("user"); } catch (e) { user = null; }
+  try { downloads = await claude.use("downloads"); } catch (e) { downloads = null; }
+  try { uid = user ? await user.id() : null; } catch (e) { uid = null; }
+  try { isAdmin = user ? await user.canEdit() : false; } catch (e) { isAdmin = false; }
+})();
+render();
+ready.then(function () {
+  if (S.view === "admin") { startAdmin().then(render); }
+});
+</script>
+</body>
+</html>
