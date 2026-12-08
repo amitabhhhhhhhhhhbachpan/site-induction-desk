@@ -180,6 +180,25 @@ td.num { font-variant-numeric: tabular-nums; }
 footer { margin-top: 24px; font-size: .85rem; color: var(--muted); }
 footer a { color: inherit; }
 @media (max-width: 420px) { .kv { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } .pass .who { font-size: 1.7rem; } .photo { width: 80px; height: 100px; } .greet .g1 { font-size: 2.7rem; } }
+.id-preview-wrap {
+  margin-top: 10px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.id-preview-wrap canvas {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgba(15, 31, 61, 0.12);
+}
 </style>
 
 </head>
@@ -1016,6 +1035,250 @@ function copyPlain(text, btn) {
   var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = o; }, 1500); };
   try { navigator.clipboard.writeText(text).then(done, function () {}); } catch (e) {}
 }
+/* ---------- Approved Visitor ID Card with Embedded-Info QR ---------- */
+function qrPayload(r) {
+  return [
+    "SITE: " + CONFIG.siteName,
+    "PASS ID: " + r.id,
+    "STATUS: APPROVED",
+    "NAME: " + r.name,
+    "COMPANY: " + r.company,
+    "HOST: " + r.host,
+    "PHONE: " + r.phone,
+    r.email ? "EMAIL: " + r.email : "",
+    "INDUCTED: " + (r.inductedAt ? fmtTime(r.inductedAt, "en-IN") + (r.quizScore ? " (" + r.quizScore + ")" : "") : "Yes"),
+    "APPROVED BY: " + (approverName(r) || "Staff"),
+    "VALID: " + fmtDate(r.createdAt, "en-IN") + " (until 11:59 PM)"
+  ].filter(Boolean).join("\n");
+}
+function whatsappLink(r, msg) {
+  var digits = String(r.phone || "").replace(/\D/g, "");
+  if (digits.length === 10 && CONFIG.countryCode) digits = CONFIG.countryCode + digits;
+  return "https://wa.me/" + encodeURIComponent(digits) + "?text=" + encodeURIComponent(msg);
+}
+function makeOffscreenQR(text, size) {
+  var box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:-9999px;top:-9999px;";
+  document.body.appendChild(box);
+  new QRCode(box, {
+    text: text,
+    width: size,
+    height: size,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.L
+  });
+  var qrCanvas = box.querySelector("canvas");
+  box.remove();
+  return qrCanvas;
+}
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+  var words = String(text || "").split(/\s+/), line = "", lines = [];
+  for (var i = 0; i < words.length; i++) {
+    var test = line ? line + " " + words[i] : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = words[i];
+      if (maxLines && lines.length >= maxLines) break;
+    } else {
+      line = test;
+    }
+  }
+  if (line && (!maxLines || lines.length < maxLines)) lines.push(line);
+  lines.forEach(function (l, idx) { ctx.fillText(l, x, y + idx * lineHeight); });
+  return y + lines.length * lineHeight;
+}
+async function fetchPhotoReady(r) {
+  var cur = S.photos[r.id];
+  if (cur && cur !== "loading") return cur === "none" ? "" : cur;
+  if (!db || !r.hasPhoto) { S.photos[r.id] = "none"; return ""; }
+  try {
+    var snap = await db.doc("visits/" + r.uid + "/photos/" + r.id).get();
+    var src = snap.exists ? safeJpeg((snap.data() || {}).jpeg) || "" : "";
+    S.photos[r.id] = src || "none";
+    return src;
+  } catch (e) {
+    S.photos[r.id] = "none";
+    return "";
+  }
+}
+async function buildPassCardCanvas(r) {
+  var photoSrc = await fetchPhotoReady(r);
+  return new Promise(function (resolve) {
+    var W = 720, H = 980;
+    var c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    var ctx = c.getContext("2d");
+
+    // Card background
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
+
+    // Top hazard stripe
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, 18); ctx.clip();
+    ctx.fillStyle = "#0B3C8C";
+    ctx.fillRect(0, 0, W, 18);
+    ctx.fillStyle = "#F57C00";
+    for (var sx = -24; sx < W + 24; sx += 32) {
+      ctx.beginPath();
+      ctx.moveTo(sx, 18); ctx.lineTo(sx + 16, 18);
+      ctx.lineTo(sx + 34, 0); ctx.lineTo(sx + 18, 0);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+
+    // Navy header
+    ctx.fillStyle = "#0F1F3D";
+    ctx.fillRect(0, 18, W, 88);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 32px 'Barlow Condensed', Arial, sans-serif";
+    ctx.fillText(CONFIG.siteName.toUpperCase(), 32, 62);
+    ctx.fillStyle = "#9FB0C8";
+    ctx.font = "600 16px 'Barlow', Arial, sans-serif";
+    ctx.fillText("VISITOR ENTRY PASS & SAFETY INDUCTION ID", 32, 88);
+
+    // Approved badge
+    ctx.fillStyle = "#17744A";
+    ctx.fillRect(W - 188, 40, 156, 40);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 18px 'Barlow', Arial, sans-serif";
+    ctx.fillText("APPROVED", W - 156, 66);
+
+    // Photo box placeholder
+    var px = 32, py = 134, pw = 168, ph = 210;
+    ctx.fillStyle = "#F3F7FC";
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = "#D3DDEA";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px, py, pw, ph);
+
+    // Name, Company, Pass ID (right of photo)
+    var rx = 224, rw = W - rx - 32;
+    ctx.fillStyle = "#56667F";
+    ctx.font = "700 14px 'Barlow', Arial, sans-serif";
+    ctx.fillText("VISITOR", rx, py + 18);
+
+    ctx.fillStyle = "#0F1F3D";
+    ctx.font = "700 40px 'Barlow Condensed', Arial, sans-serif";
+    var nextY = drawWrappedText(ctx, r.name.toUpperCase(), rx, py + 58, rw, 42, 2);
+
+    ctx.fillStyle = "#56667F";
+    ctx.font = "600 22px 'Barlow', Arial, sans-serif";
+    nextY = drawWrappedText(ctx, r.company, rx, nextY + 6, rw, 28, 2);
+
+    ctx.fillStyle = "#0B4FA8";
+    ctx.font = "700 28px ui-monospace, Menlo, Consolas, monospace";
+    ctx.fillText(r.id, rx, Math.max(nextY + 26, py + 194));
+
+    // Details grid
+    var gy = 374;
+    ctx.strokeStyle = "#D3DDEA";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(32, gy); ctx.lineTo(W - 32, gy); ctx.stroke();
+
+    var fields = [
+      ["MEETING (HOST)", r.host],
+      ["VALID UNTIL", fmtDate(r.createdAt, "en-IN") + " · 11:59 PM"],
+      ["PHONE", r.phone],
+      ["APPROVED BY", approverName(r) || "Staff"],
+      ["EMAIL", r.email || "—"],
+      ["INDUCTION", r.inductedAt ? "Passed (" + (r.quizScore || "OK") + ") at " + fmtTime(r.inductedAt, "en-IN") : "Completed"]
+    ];
+    fields.forEach(function (item, idx) {
+      var col = idx % 2, row = Math.floor(idx / 2);
+      var fx = col === 0 ? 32 : 376;
+      var fy = gy + 32 + row * 68;
+      ctx.fillStyle = "#56667F";
+      ctx.font = "700 13px 'Barlow', Arial, sans-serif";
+      ctx.fillText(item[0], fx, fy);
+      ctx.fillStyle = "#0F1F3D";
+      ctx.font = "600 20px 'Barlow', Arial, sans-serif";
+      drawWrappedText(ctx, item[1], fx, fy + 26, 316, 24, 1);
+    });
+
+    // Dashed divider
+    var qy = gy + 240;
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "#D3DDEA";
+    ctx.beginPath(); ctx.moveTo(32, qy); ctx.lineTo(W - 32, qy); ctx.stroke();
+    ctx.restore();
+
+    // Embedded-info QR Code
+    var qrSize = 276;
+    if (typeof QRCode !== "undefined") {
+      var qrCanvas = makeOffscreenQR(qrPayload(r), qrSize);
+      if (qrCanvas) {
+        var qx = Math.round((W - qrSize) / 2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(qx - 10, qy + 20, qrSize + 20, qrSize + 20);
+        ctx.strokeStyle = "#D3DDEA";
+        ctx.strokeRect(qx - 10, qy + 20, qrSize + 20, qrSize + 20);
+        ctx.drawImage(qrCanvas, qx, qy + 30, qrSize, qrSize);
+      }
+    }
+
+    ctx.fillStyle = "#56667F";
+    ctx.font = "500 16px 'Barlow', Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Scan QR at the gate to view embedded visitor details", W / 2, H - 24);
+    ctx.textAlign = "left";
+
+    // Draw visitor selfie if available
+    if (photoSrc) {
+      var img = new Image();
+      img.onload = function () {
+        var ir = img.width / img.height, br = pw / ph;
+        var sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (ir > br) { sw = img.height * br; sx = (img.width - sw) / 2; }
+        else { sh = img.width / br; sy = (img.height - sh) / 2; }
+        ctx.drawImage(img, sx, sy, sw, sh, px, py, pw, ph);
+        resolve(c);
+      };
+      img.onerror = function () { resolve(c); };
+      img.src = photoSrc;
+    } else {
+      ctx.fillStyle = "#56667F";
+      ctx.font = "600 15px 'Barlow', Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("NO PHOTO", px + pw / 2, py + ph / 2);
+      ctx.textAlign = "left";
+      resolve(c);
+    }
+  });
+}
+async function downloadPassCard(r, btn) {
+  var orig = btn.textContent;
+  btn.disabled = true; btn.textContent = "Generating...";
+  try {
+    var canvas = await buildPassCardCanvas(r);
+    var blob = await new Promise(function (res) { canvas.toBlob(res, "image/png"); });
+    if (blob && downloads) {
+      var safeName = r.name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      await downloads.save({ filename: "visitor-id-" + r.id + (safeName ? "-" + safeName : "") + ".png", data: blob });
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = orig;
+  }
+}
+async function copyPassCardImage(r, btn) {
+  var orig = btn.textContent;
+  btn.disabled = true; btn.textContent = "Copying...";
+  try {
+    var canvas = await buildPassCardCanvas(r);
+    var blob = await new Promise(function (res) { canvas.toBlob(res, "image/png"); });
+    if (navigator.clipboard && window.ClipboardItem && blob) {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      btn.textContent = "Image copied!";
+    } else {
+      btn.textContent = "Use Download ID";
+    }
+  } catch (e) {
+    btn.textContent = "Use Download ID";
+  }
+  setTimeout(function () { btn.disabled = false; btn.textContent = orig; }, 1800);
+}
 function renderSend() {
   var el = document.getElementById("tosend"); if (!el) return;
   el.textContent = ""; el.className = "";
@@ -1024,16 +1287,33 @@ function renderSend() {
   if (!list.length) return;
   el.className = "panel attn";
   el.appendChild(h("h2", { text: "Pass to send (" + list.length + ")" }));
-  el.appendChild(h("p", { class: "muted", text: "These visits are approved. Send each visitor their pass number, then mark it sent. Your email opens with the message already written. Press Send there, then mark it sent." }));
+  el.appendChild(h("p", { class: "muted", text: "These visits are approved. Download or copy the Visitor ID Card (with embedded-info QR code), attach or paste it into Email / WhatsApp, then mark it sent." }));
   list.forEach(function (r) {
+    ensurePhoto(r);
     var msg = passMessage(r);
-    el.appendChild(h("div", { class: "req" },
-      h("div", { class: "who" }, h("b", { text: r.name + ", " + r.company }), h("span", { class: "muted", text: r.phone + (r.email ? " · " + r.email : "") + " · " + r.id })),
-      h("div", { class: "row" },
-        h("a", { class: "btn small", href: mailLink(r, msg), text: "Send by email" }),
-        h("a", { class: "btn ghost small", href: gmailLink(r, msg), target: "_blank", rel: "noopener noreferrer", text: "Open in Gmail" }),
-        h("button", { class: "btn ghost small", type: "button", text: "Copy message", onclick: function (e) { copyPlain(msg, e.target); } }),
-        h("button", { class: "btn ghost small", type: "button", text: "Mark sent", onclick: function (e) { markSent(r, e.target); } }))));
+    var previewBox = h("div", { class: "id-preview-wrap", hidden: true });
+    var previewBtn = h("button", { class: "btn ghost small", type: "button", text: "Preview ID & QR", onclick: async function () {
+      if (!previewBox.hidden) { previewBox.hidden = true; previewBtn.textContent = "Preview ID & QR"; return; }
+      previewBtn.textContent = "Hide ID";
+      previewBox.hidden = false;
+      previewBox.textContent = "Rendering ID card...";
+      var canvas = await buildPassCardCanvas(r);
+      previewBox.textContent = "";
+      previewBox.appendChild(canvas);
+    } });
+    el.appendChild(h("div", { class: "req", style: "flex-direction:column;align-items:stretch" },
+      h("div", { class: "row", style: "justify-content:space-between" },
+        h("div", { class: "who" }, h("b", { text: r.name + ", " + r.company }), h("span", { class: "muted", text: r.phone + (r.email ? " · " + r.email : "") + " · " + r.id })),
+        h("div", { class: "row" },
+          previewBtn,
+          h("button", { class: "btn small", type: "button", text: "Download ID (PNG)", onclick: function (e) { downloadPassCard(r, e.target); } }),
+          h("button", { class: "btn ghost small", type: "button", text: "Copy ID Image", onclick: function (e) { copyPassCardImage(r, e.target); } }),
+          h("a", { class: "btn ghost small", href: whatsappLink(r, msg), target: "_blank", rel: "noopener noreferrer", text: "WhatsApp" }),
+          h("a", { class: "btn ghost small", href: gmailLink(r, msg), target: "_blank", rel: "noopener noreferrer", text: "Open in Gmail" }),
+          h("a", { class: "btn ghost small", href: mailLink(r, msg), text: "Email app" }),
+          h("button", { class: "btn ghost small", type: "button", text: "Copy message", onclick: function (e) { copyPlain(msg, e.target); } }),
+          h("button", { class: "btn ghost small", type: "button", text: "Mark sent", onclick: function (e) { markSent(r, e.target); } }))),
+      previewBox));
   });
 }
 async function markSent(r, btn) {
@@ -1099,6 +1379,11 @@ function renderDetail(scroll) {
   if (st === "waiting" || st === "declined") acts.appendChild(h("button", { class: "btn small", type: "button", text: "Approve", onclick: function (e) { decide(r, "approved", e.target); } }));
   if (st === "waiting" || st === "inducting" || st === "onsite") acts.appendChild(h("button", { class: "btn danger small", type: "button", text: "Decline", onclick: function (e) { decide(r, "declined", e.target); } }));
   if (st === "onsite") acts.appendChild(h("button", { class: "btn ghost small", type: "button", text: "Mark left", onclick: function (e) { markLeft(r, e.target); } }));
+  if (ap && ap.state === "approved") {
+    acts.appendChild(h("button", { class: "btn small", type: "button", text: "Download ID (PNG)", onclick: function (e) { downloadPassCard(r, e.target); } }));
+    acts.appendChild(h("button", { class: "btn ghost small", type: "button", text: "Copy ID Image", onclick: function (e) { copyPassCardImage(r, e.target); } }));
+    acts.appendChild(h("a", { class: "btn ghost small", href: whatsappLink(r, passMessage(r)), target: "_blank", rel: "noopener noreferrer", text: "WhatsApp" }));
+  }
   el.appendChild(acts);
   if (scroll) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
